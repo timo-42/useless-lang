@@ -6,3 +6,9 @@ repos:
         language: system
         entry: dprint fmt
         types: [markdown]
+      - id: check-workflow-names
+        name: Check GitHub Actions workflow filenames
+        language: python
+        additional_dependencies: [PyYAML==6.0.3]
+        entry: python tools/check_workflow_names.py
+        files: '^\.github/workflows/[^/]+\.ya?ml$'
