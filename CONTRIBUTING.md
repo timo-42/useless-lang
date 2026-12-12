@@ -12,9 +12,10 @@ If the hook reformats a file, review the changes, stage them and retry
 the commit.
 
 The workflow hook checks filenames in `.github/workflows/`. Lowercase the
-top-level `name`, replace each non-alphanumeric character with a period,
-and append `.yml` or `.yaml`. For example, `Pre-commit` becomes
-`pre.commit.yml`.
+top-level `name`, replace each run of non-alphanumeric characters (including
+underscores) with a single `_`, and append `.yml` or `.yaml`. For example,
+`Pre-commit` becomes `pre_commit.yml`, and both `Build & Test` and
+`Build__Test` become `build_test.yml`.
 
 Run `pre-commit run --all-files` to check the entire repository.
 

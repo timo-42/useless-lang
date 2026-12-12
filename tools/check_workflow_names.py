@@ -1,5 +1,6 @@
 """Check GitHub Actions filenames against their top-level workflow names."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def check(path: Path) -> bool:
         print(f"{path}: expected a nonempty top-level workflow name")
         return False
 
-    stem = "".join(char.lower() if char.isalnum() else "." for char in name)
+    stem = re.sub(r"[\W_]+", "_", name.lower())
     expected = stem + path.suffix
     if path.name != expected:
         print(f"{path}: expected {expected} for workflow {name!r}")
