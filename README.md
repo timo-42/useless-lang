@@ -14,10 +14,10 @@ compiler in Useless itself.
 | [rfcs/](rfcs/index.md) | Proposals for language changes and their rationale |
 | [adrs/](adrs/index.md) | Records of engineering decisions |
 | [spec/](spec/index.md) | Accepted language rules |
-| [bootstrap/](bootstrap/) | First compiler, built with an existing toolchain |
-| [compiler/](compiler/) | Future compiler written in Useless |
-| [runtime/](runtime/) | Runtime support, if needed |
-| [std/](std/) | Standard library |
+| [src/bootstrap/](src/bootstrap/) | First compiler, built with an existing toolchain |
+| [src/compiler/](src/compiler/) | Future compiler written in Useless |
+| [src/runtime/](src/runtime/) | Runtime support, if needed |
+| [src/std/](src/std/) | Standard library |
 | [tests/](tests/) | Shared tests for compiler implementations |
 | [examples/](examples/) | Example programs |
 | [docs/](docs/) | Guides for language users |
