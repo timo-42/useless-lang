@@ -2,8 +2,8 @@
 
 [Useless Language (ul)](adrs/0001-language-name.md) is an experiment in
 language design. The project is at the design stage.
-No language features, implementation language or compilation target have been
-chosen yet.
+The first accepted feature is [integers and bounded integers](spec/integers.md).
+The implementation language and compilation target are still open.
 
 The goal is to build a bootstrap compiler first and eventually write the
 compiler in Useless itself.
