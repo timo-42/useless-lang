@@ -1,0 +1,30 @@
+name: Pre-commit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install pre-commit and dprint
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m venv tools
+          tools/bin/python -m pip install pre-commit==4.7.0
+          curl -fsSL --retry 3 -o dprint.zip https://github.com/dprint/dprint/releases/download/0.66.3/dprint-x86_64-unknown-linux-gnu.zip
+          echo "37f4cbae7c51762ab373f0bf9629fa24238d163423640af8fbf9be9ef1c57ae0  dprint.zip" | sha256sum --check
+          unzip -q dprint.zip -d tools/bin
+          echo "$PWD/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Run all hooks
+        run: pre-commit run --all-files --show-diff-on-failure
