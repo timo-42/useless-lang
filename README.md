@@ -1,2 +1,26 @@
 # useless-lang
-An experiment in creating a new language
+
+An experiment in creating a new language. The project is at the design stage.
+No language features, implementation language or compilation target have been
+chosen yet.
+
+The goal is to build a bootstrap compiler first and eventually write the
+compiler in Useless itself.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [rfcs/](rfcs/) | Proposals for language changes and their rationale |
+| [adrs/](adrs/) | Records of engineering decisions |
+| [spec/](spec/) | Accepted language rules |
+| [bootstrap/](bootstrap/) | First compiler, built with an existing toolchain |
+| [compiler/](compiler/) | Future compiler written in Useless |
+| [runtime/](runtime/) | Runtime support, if needed |
+| [std/](std/) | Standard library |
+| [tests/](tests/) | Shared tests for compiler implementations |
+| [examples/](examples/) | Example programs |
+| [docs/](docs/) | Guides for language users |
+| [tools/](tools/) | Development and build utilities |
+
+Start with the [roadmap](ROADMAP.md) and [contribution workflow](CONTRIBUTING.md).
