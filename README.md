@@ -10,18 +10,18 @@ compiler in Useless itself.
 
 ## Repository map
 
-| Path | Purpose |
-| --- | --- |
-| [rfcs/](rfcs/index.md) | Proposals for language changes and their rationale |
-| [adrs/](adrs/index.md) | Records of engineering decisions |
-| [spec/](spec/index.md) | Accepted language rules |
-| [src/bootstrap/](src/bootstrap/) | First compiler, built with an existing toolchain |
-| [src/compiler/](src/compiler/) | Future compiler written in Useless |
-| [src/runtime/](src/runtime/) | Runtime support, if needed |
-| [src/std/](src/std/) | Standard library |
-| [tests/](tests/) | Shared tests for compiler implementations |
-| [examples/](examples/) | Example programs |
-| [docs/](docs/) | Guides for language users |
-| [tools/](tools/) | Development and build utilities |
+| Path                             | Purpose                                            |
+| -------------------------------- | -------------------------------------------------- |
+| [rfcs/](rfcs/index.md)           | Proposals for language changes and their rationale |
+| [adrs/](adrs/index.md)           | Records of engineering decisions                   |
+| [spec/](spec/index.md)           | Accepted language rules                            |
+| [src/bootstrap/](src/bootstrap/) | First compiler, built with an existing toolchain   |
+| [src/compiler/](src/compiler/)   | Future compiler written in Useless                 |
+| [src/runtime/](src/runtime/)     | Runtime support, if needed                         |
+| [src/std/](src/std/)             | Standard library                                   |
+| [tests/](tests/)                 | Shared tests for compiler implementations          |
+| [examples/](examples/)           | Example programs                                   |
+| [docs/](docs/)                   | Guides for language users                          |
+| [tools/](tools/)                 | Development and build utilities                    |
 
 Start with the [roadmap](ROADMAP.md) and [contribution workflow](CONTRIBUTING.md).

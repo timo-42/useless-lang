@@ -3,14 +3,14 @@
 Start with the index for the task. Search by topic, read the matching documents
 and follow their cross-references before proposing or implementing a change.
 
-| Question | Where to look |
-| --- | --- |
-| What behavior does the language guarantee? | [Specification index](spec/index.md) |
-| Has someone proposed this feature? Why? | [RFC index](rfcs/index.md) |
-| Which engineering decisions apply? | [ADR index](adrs/index.md) |
-| Where does implementation code belong? | [Repository map](README.md#repository-map) under `src/` |
-| Where does this fit in the bootstrap plan? | [Roadmap](ROADMAP.md) |
-| How should this change be verified? | [Test guide](tests/README.md) |
+| Question                                   | Where to look                                           |
+| ------------------------------------------ | ------------------------------------------------------- |
+| What behavior does the language guarantee? | [Specification index](spec/index.md)                    |
+| Has someone proposed this feature? Why?    | [RFC index](rfcs/index.md)                              |
+| Which engineering decisions apply?         | [ADR index](adrs/index.md)                              |
+| Where does implementation code belong?     | [Repository map](README.md#repository-map) under `src/` |
+| Where does this fit in the bootstrap plan? | [Roadmap](ROADMAP.md)                                   |
+| How should this change be verified?        | [Test guide](tests/README.md)                           |
 
 ## Using the records
 
