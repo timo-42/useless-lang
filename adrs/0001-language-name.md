@@ -6,7 +6,7 @@ Date — 2026-12-12
 
 ## Context
 
-In *A Taste of Haskell*, Simon Peyton Jones uses “Useful” and “Useless” as
+In _A Taste of Haskell_, Simon Peyton Jones uses “Useful” and “Useless” as
 opposite ends of a scale when discussing how programming languages handle
 effects.
 
@@ -33,5 +33,5 @@ The source file extension remains open.
 
 ## References
 
-- Simon Peyton Jones, [*A Taste of Haskell*, part 1, slide 110](https://simon.peytonjones.org/assets/pdfs/taste-of-haskell-pt1.pdf#page=110)
+- Simon Peyton Jones, [_A Taste of Haskell_, part 1, slide 110](https://simon.peytonjones.org/assets/pdfs/taste-of-haskell-pt1.pdf#page=110)
 - [Project roadmap](../ROADMAP.md)

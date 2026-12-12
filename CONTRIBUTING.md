@@ -1,5 +1,24 @@
 # Contributing
 
+## Set up pre-commit
+
+Install [pre-commit](https://pre-commit.com/#installation) and the
+[dprint CLI](https://dprint.dev/install/) (tested with 0.66.3). Run
+`pre-commit install` once per clone.
+
+The Markdown hook runs `dprint fmt` on staged Markdown files. On first use, dprint
+downloads the Markdown plugin pinned in [dprint.json](dprint.json).
+If the hook reformats a file, review the changes, stage them and retry
+the commit.
+
+The workflow hook checks filenames in `.github/workflows/`. Lowercase the
+top-level `name`, replace each run of non-alphanumeric characters (including
+underscores) with a single `_`, and append `.yml` or `.yaml`. For example,
+`Pre-commit` becomes `pre_commit.yml`, and both `Build & Test` and
+`Build__Test` become `build_test.yml`.
+
+Run `pre-commit run --all-files` to check the entire repository.
+
 ## Propose a language feature
 
 1. Copy the [RFC template](rfcs/0000-template.md) to the next available
