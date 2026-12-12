@@ -1,0 +1,32 @@
+# Contributing
+
+## Propose a language feature
+
+1. Copy the [RFC template](rfcs/0000-template.md) to the next available
+   four-digit number and a short descriptive name in `rfcs/`.
+2. Open a PR for discussion. Include valid and invalid examples, expected
+   behavior, alternatives and any effect on bootstrapping.
+3. Record the review outcome in the RFC. Drafts may be merged for discussion.
+   Only an explicit acceptance decision makes a proposal part of the design.
+4. For an accepted change, update the specification and add tests for the
+   agreed behavior. Link both from the RFC.
+5. Implement the change in the relevant compiler, verify the tests and
+   update examples and guides. Mark the RFC implemented and link the PR.
+
+## Record an engineering decision
+
+Use the [ADR template](adrs/0000-template.md) for consequential choices such
+as the bootstrap toolchain or backend. Follow the same numbering convention
+within `adrs/`. If a choice changes, link the old and new records so readers
+can follow the reasoning.
+
+Routine fixes, refactoring and documentation edits can go straight to a PR.
+For a bug fix, include a regression test when applicable.
+
+## Maintain the indexes
+
+When adding a document or changing its status, title or relationships, update
+the [RFC index](rfcs/index.md), [ADR index](adrs/index.md) or
+[specification index](spec/index.md) in the same PR as applicable. Include
+searchable topic names and link related entries across indexes. Keep entries
+in number order within each record type.
