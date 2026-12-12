@@ -1,5 +1,7 @@
 # Requests for comments
 
+[Browse the index](index.md)
+
 RFCs explain proposed language behavior and why it matters. Start with the
 [template](0000-template.md) and follow the [review process](../CONTRIBUTING.md).
 

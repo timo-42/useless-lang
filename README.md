@@ -11,9 +11,9 @@ compiler in Useless itself.
 
 | Path | Purpose |
 | --- | --- |
-| [rfcs/](rfcs/) | Proposals for language changes and their rationale |
-| [adrs/](adrs/) | Records of engineering decisions |
-| [spec/](spec/) | Accepted language rules |
+| [rfcs/](rfcs/index.md) | Proposals for language changes and their rationale |
+| [adrs/](adrs/index.md) | Records of engineering decisions |
+| [spec/](spec/index.md) | Accepted language rules |
 | [bootstrap/](bootstrap/) | First compiler, built with an existing toolchain |
 | [compiler/](compiler/) | Future compiler written in Useless |
 | [runtime/](runtime/) | Runtime support, if needed |
