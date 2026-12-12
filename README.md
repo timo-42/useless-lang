@@ -1,6 +1,7 @@
 # useless-lang
 
-An experiment in creating a new language. The project is at the design stage.
+[Useless Language (ul)](adrs/0001-language-name.md) is an experiment in
+language design. The project is at the design stage.
 No language features, implementation language or compilation target have been
 chosen yet.
 
