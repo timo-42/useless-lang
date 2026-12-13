@@ -106,3 +106,23 @@ resolve. They never select a compiler or change the expected result.
 Here the [entry rule](../spec/initial.md#entry-point) requires a function
 named `main`. [ADR 0005](../adrs/0005-diagnostics.md) defines how to report
 its absence. Use four-digit strings from the [ADR index](../adrs/index.md).
+
+## Test every example
+
+[ADR 0010](../adrs/0010-tested-examples.md) requires coverage for every
+`.ul` file under [examples](../examples/README.md). Add each entry to
+[examples.json](examples.json). Keys are relative to `examples/` and
+values are relative to `tests/backend/`. For example, `"first.ul": "success.core"`
+uses the existing success tree and its runtime expectation. Register a
+new tree and its JSON expectation when no existing tree matches.
+
+The frontend test reads the actual source and tracks all imported files.
+An unregistered file must be reached by an example import. The CLI
+conformance runner builds each registered program twice for both targets
+and uses the same expectations as the backend tests.
+
+Run the full suite from the repository root with Go and Node installed.
+
+```sh
+(cd src/bootstrap && CGO_ENABLED=0 go test -count=1 -v ./integration)
+```

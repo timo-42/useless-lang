@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -164,6 +166,41 @@ func backendExpectation(path string) (runtimeExpectation, error) {
 }
 
 func discover(root string) ([]fixture, error) {
+	cases, err := discoverFrontend(root)
+	if err != nil {
+		return nil, err
+	}
+	var entries map[string]string
+	if err := decodeExpectation(filepath.Join(root, "tests/examples.json"), &entries); err != nil {
+		return nil, err
+	}
+	if len(entries) == 0 {
+		return nil, fmt.Errorf("tests/examples.json needs at least one entry")
+	}
+	for _, entry := range slices.Sorted(maps.Keys(entries)) {
+		tree := entries[entry]
+		if !fs.ValidPath(entry) || filepath.Ext(entry) != ".ul" || !fs.ValidPath(tree) || filepath.Ext(tree) != ".core" {
+			return nil, fmt.Errorf("invalid example mapping %q to %q", entry, tree)
+		}
+		source := filepath.Join(root, "examples", filepath.FromSlash(entry))
+		if _, err := os.Stat(source); err != nil {
+			return nil, err
+		}
+		path := filepath.Join(root, "tests/backend", filepath.FromSlash(tree))
+		want, err := backendExpectation(path)
+		if err != nil {
+			return nil, err
+		}
+		if want.Reject {
+			return nil, fmt.Errorf("%s: example requires valid Core", source)
+		}
+		compile := true
+		cases = append(cases, fixture{source: source, expectation: expectation{Compile: &compile, Core: path}, runtimeExpectation: want})
+	}
+	return cases, nil
+}
+
+func discoverFrontend(root string) ([]fixture, error) {
 	paths, err := inputs(filepath.Join(root, "tests", "frontend"), ".ul")
 	if err != nil {
 		return nil, err
@@ -230,7 +267,7 @@ func TestDiscover(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			cases, err := discover(root)
+			cases, err := discoverFrontend(root)
 			if tc.wantError != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantError) {
 					t.Fatalf("want error containing %q, got %v", tc.wantError, err)

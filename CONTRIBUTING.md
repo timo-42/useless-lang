@@ -63,3 +63,9 @@ When adding a document or changing its status, title or relationships, update
 the [ideas index](ideas/index.md), [RFC index](rfcs/index.md), [ADR index](adrs/index.md) or
 [specification index](spec/index.md) in the same PR as applicable. Include
 searchable topic names and link related entries across indexes. Keep numbered records in numerical order.
+
+## Add a runnable example
+
+Register every new entry in [the example manifest](tests/examples.json)
+and follow the [example test guide](tests/README.md#test-every-example).
+Link the program from the [examples guide](examples/README.md).

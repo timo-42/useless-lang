@@ -1,0 +1,24 @@
+# Runnable examples
+
+[Build the compiler](../src/bootstrap/README.md#build-and-run), then try
+the smallest program on WebAssembly.
+
+```sh
+"$out/ul" compiler --target wasm examples/first.ul -o "$out/first.wasm"
+node tools/run-wasm.mjs "$out/first.wasm"
+echo "$?"
+```
+
+All examples currently exit with status 0 and produce no output.
+
+| Example                                          | What to look for                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------- |
+| [First program](first.ul)                        | Return a successful process status.                               |
+| [Modules](modules/main.ul)                       | Import a function from a [helper file](modules/checks/result.ul). |
+| [Booleans](bool.ul)                              | Construct a Boolean and call standard library functions.          |
+| [Variables](variables.ul)                        | Bind intermediate results with `let`.                             |
+| [Conditionals](conditional.ul)                   | Select one branch with `if` and `else`.                           |
+| [Transforms](transforms.ul)                      | Combine an explicit transform with `and` and `or`.                |
+| [Functions and transforms](transforms/README.md) | Compare five programs using `ul expand`.                          |
+
+See [example coverage](../tests/README.md#test-every-example) for how to add a program.

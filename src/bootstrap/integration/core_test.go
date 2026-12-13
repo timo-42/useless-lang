@@ -3,6 +3,7 @@ package integration
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -100,14 +101,35 @@ func TestCoreShape(t *testing.T) {
 
 const repoRoot = "../../.."
 
+// Track files the frontend actually reads, including transitive imports.
+// An unused helper must not silently escape example coverage.
+type trackedSources struct {
+	dir  string
+	read map[string]bool
+}
+
+func (s trackedSources) Open(name string) (fs.File, error) {
+	f, err := os.DirFS(s.dir).Open(name)
+	if err == nil {
+		s.read[filepath.Join(s.dir, filepath.FromSlash(name))] = true
+	}
+	return f, err
+}
+
 func TestFrontend(t *testing.T) {
 	cases, err := discover(repoRoot)
 	if err != nil {
 		t.Fatal(err)
 	}
+	covered := make(map[string]bool)
 	for _, c := range cases {
-		t.Run(filepath.ToSlash(c.source), func(t *testing.T) {
-			got, d := frontend.LowerModules(filepath.Base(c.source), string(read(t, c.source)), os.DirFS(filepath.Dir(c.source)))
+		name, err := filepath.Rel(repoRoot, c.source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Run(filepath.ToSlash(name), func(t *testing.T) {
+			covered[c.source] = true
+			got, d := frontend.LowerModules(filepath.Base(c.source), string(read(t, c.source)), trackedSources{filepath.Dir(c.source), covered})
 			if !*c.Compile {
 				if d == nil || d.Code != c.Diagnostics[0].Code {
 					t.Fatalf("expected %s, got %+v", c.Diagnostics[0].Code, d)
@@ -126,6 +148,20 @@ func TestFrontend(t *testing.T) {
 			}
 		})
 	}
+	t.Run("example_coverage", func(t *testing.T) {
+		err := filepath.WalkDir(filepath.Join(repoRoot, "examples"), func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if !d.IsDir() && filepath.Ext(path) == ".ul" && !covered[path] {
+				t.Errorf("%s: add an entry to tests/examples.json or import it from an example", path)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
 }
 
 func TestBackend(t *testing.T) {

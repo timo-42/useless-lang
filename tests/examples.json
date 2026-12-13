@@ -1,0 +1,13 @@
+{
+  "bool.ul": "bool/logic.core",
+  "conditional.ul": "conditionals/enabled.core",
+  "first.ul": "success.core",
+  "modules/main.ul": "modules/import.core",
+  "transforms.ul": "transforms/precedence.core",
+  "transforms/capture.ul": "transforms/capture.core",
+  "transforms/expansion.ul": "transforms/expansion.core",
+  "transforms/reorder.ul": "transforms/reorder.core",
+  "transforms/repeat.ul": "transforms/repeat.core",
+  "transforms/skip.ul": "transforms/skip.core",
+  "variables.ul": "bool/unmuted.core"
+}

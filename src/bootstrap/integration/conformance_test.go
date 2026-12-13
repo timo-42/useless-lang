@@ -55,7 +55,7 @@ func TestConformance(t *testing.T) {
 	}
 	for _, target := range []string{"wasm", "linux-amd64"} {
 		for _, c := range cases {
-			name, err := filepath.Rel(filepath.Join(root, "tests"), c.source)
+			name, err := filepath.Rel(root, c.source)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -164,12 +164,5 @@ func TestWasmHostError(t *testing.T) {
 	}
 	if stderr := execute(t, exec.Command("node", "../../../tools/run-wasm.mjs", path), 2, ""); len(stderr) == 0 {
 		t.Fatal("host failure needs a diagnostic")
-	}
-}
-
-// Keep the introductory example covered by the success fixture.
-func TestFirstExample(t *testing.T) {
-	if !bytes.Equal(read(t, "../../../examples/first.ul"), read(t, "../../../tests/frontend/success.ul")) {
-		t.Fatal("examples/first.ul differs from tests/frontend/success.ul")
 	}
 }
