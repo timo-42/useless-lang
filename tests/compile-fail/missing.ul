@@ -1,0 +1,3 @@
+function start() -> Exit {
+    return Exit::Success()
+}

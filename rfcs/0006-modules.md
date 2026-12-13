@@ -6,8 +6,7 @@ Status — Accepted
 
 A reader should be able to find a helper's definition from the importing
 file. This two-file [program](0002-first-program.md) returns status 0
-without output. Paths below omit the source extension, which remains open
-under [ADR 0001](../adrs/0001-language-name.md).
+without output. Paths below omit the [source extension](../adrs/0008-entry-artifacts.md).
 
 The module at `checks/result` exports one function.
 

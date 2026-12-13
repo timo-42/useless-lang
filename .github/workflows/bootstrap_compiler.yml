@@ -1,0 +1,38 @@
+name: Bootstrap compiler
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linux-amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CGO_ENABLED: "0"
+    defaults:
+      run:
+        working-directory: src/bootstrap
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Check formatting and Go code
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+      - name: Compile and execute Linux AMD64 and WebAssembly programs
+        run: |
+          test "$(go env GOOS)/$(go env GOARCH)" = linux/amd64
+          go test -count=1 -v ./...

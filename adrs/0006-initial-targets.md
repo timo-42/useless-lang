@@ -50,8 +50,8 @@ both backends. Check that success exits with 0 and failure exits with 1,
 with no output in either case. A build or host failure must be distinguishable
 from a program returning `Exit::Failure()`.
 
-The WebAssembly host and ABI, native code generator and linker remain
-open. [ADR 0007](0007-go-bootstrap.md) covers building the compiler
+[ADR 0008](0008-entry-artifacts.md) defines the first WebAssembly host,
+entry ABI and native artifact layout. [ADR 0007](0007-go-bootstrap.md) covers building the compiler
 itself for different hosts.
 
 ## References

@@ -1,0 +1,3 @@
+function main() -> Exit {
+    return Exit::Failure()
+}

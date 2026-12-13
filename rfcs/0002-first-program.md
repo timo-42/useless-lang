@@ -63,4 +63,4 @@ build selects an entry file belongs to the toolchain.
 - [x] [Specify entry point](../spec/initial.md#entry-point)
 - [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#entry-point)
 - [ ] Implement and test affected stages
-- [ ] Update examples and documentation
+- [x] Add the [example](../examples/first.ul) and [build instructions](../src/bootstrap/README.md)

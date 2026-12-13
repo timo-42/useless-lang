@@ -1,8 +1,8 @@
 # Initial language specification
 
 These rules cover the first executable subset. The build supplies a source
-root and an entry file. Selection of those inputs and the source extension
-remain open. See the [index](index.md) for the corresponding decisions and tests.
+root and an entry file. The [bootstrap convention](../adrs/0008-entry-artifacts.md) uses
+an explicit entry file and the `.ul` extension. See the [index](index.md) for the corresponding decisions and tests.
 
 ## Entry point
 

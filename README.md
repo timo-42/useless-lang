@@ -5,8 +5,9 @@ language design. The [initial specification](spec/index.md) covers the first
 executable program. The [first compilation targets](adrs/0006-initial-targets.md)
 are WebAssembly and Linux AMD64. Both backends consume validated typed Core.
 
-We will write the [bootstrap compiler in Go](adrs/0007-go-bootstrap.md)
-and eventually write the compiler in Useless itself.
+The [Go bootstrap compiler](src/bootstrap/README.md) builds the
+[first program](examples/first.ul) for both targets. The longer-term goal
+is to write the compiler in Useless itself.
 
 ## Repository map
 
