@@ -1,6 +1,6 @@
 # RFC 0011 — Generic functions and transforms
 
-Status — Implemented
+Status — Implemented in [PR #16](https://github.com/timo-42/useless-lang/pull/16)
 
 ## Motivation and examples
 
