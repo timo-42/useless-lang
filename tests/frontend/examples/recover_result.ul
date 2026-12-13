@@ -1,0 +1,22 @@
+import std::result::{Result}
+
+transform recover[T, E](result: Result[T, E], fallback: T) -> T {
+    return match result {
+        case Result::Ok(value) {
+            value
+        }
+        case Result::Err(error) {
+            fallback
+        }
+    }
+}
+
+type Problem {
+    Missing()
+}
+
+function main() -> Exit {
+    let value = Exit::Success()
+    let missing = Result[Exit, Problem]::Err(Problem::Missing())
+    return transform recover[Exit, Problem](missing, value)
+}

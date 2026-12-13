@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#generic-functions-and-transforms",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "type_argument_count",
+      "at": "unwrap_or"
+    }
+  ]
+}

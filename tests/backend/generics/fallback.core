@@ -1,0 +1,12 @@
+["Program", "main", [
+  ["Type", "std::option::Option[Exit]", [
+    ["Constructor", "std::option::Option[Exit]::None", []],
+    ["Constructor", "std::option::Option[Exit]::Some", [["Field", "value", "Exit"]]]
+  ]]
+], [
+  ["Function", "main", [], "Exit",
+    ["Match", ["Construct", "std::option::Option[Exit]::None", []], [
+      ["Branch", "std::option::Option[Exit]::Some", ["value$1"], ["Variable", "value$1"]],
+      ["Branch", "std::option::Option[Exit]::None", [], ["Construct", "Exit::Failure", []]]
+    ]]]
+]]

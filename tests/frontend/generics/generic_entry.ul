@@ -1,0 +1,3 @@
+function main[T]() -> Exit {
+    return Exit::Success()
+}

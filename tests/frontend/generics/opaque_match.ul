@@ -1,0 +1,14 @@
+function inspect[T](value: T) -> Exit {
+    return match value {
+        case Exit::Success() {
+            Exit::Failure()
+        }
+        case Exit::Failure() {
+            Exit::Failure()
+        }
+    }
+}
+
+function main() -> Exit {
+    return Exit::Failure()
+}

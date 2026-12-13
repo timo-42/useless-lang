@@ -66,7 +66,8 @@ func LowerModules(file, source string, root fs.FS) (core.Program, *Diagnostic) {
 		d.Details["expected"] = "main"
 		return core.Program{}, d
 	}
-	if len(main.function.result.args) != 0 || len(main.function.params) != 0 || main.function.result.text != "Exit" {
+	if len(main.typeParams) != 0 || len(main.function.params) != 0 ||
+		main.function.result.text != "Exit" || len(main.function.result.args) != 0 {
 		return core.Program{}, entry.problem(main.name, "invalid_entry", "expected function main() -> Exit")
 	}
 	c := checker{entry: main, resolved: make(map[*expression]*symbol)}

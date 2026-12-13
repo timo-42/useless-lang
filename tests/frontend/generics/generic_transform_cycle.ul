@@ -1,0 +1,7 @@
+transform again[T](value: T) -> T {
+    return transform again[T](value)
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

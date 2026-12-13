@@ -1,0 +1,22 @@
+["Program", "main", [
+  ["Type", "std::option::Option[Exit]", [
+    ["Constructor", "std::option::Option[Exit]::None", []],
+    ["Constructor", "std::option::Option[Exit]::Some", [["Field", "value", "Exit"]]]
+  ]]
+], [
+  ["Function", "defaults::recover", [], "Exit", ["Construct", "Exit::Failure", []]],
+  ["Function", "main", [], "Exit",
+    ["Let", "present", ["Construct", "std::option::Option[Exit]::Some", [["Construct", "Exit::Success", []]]],
+      ["Let", "value", ["Call", "defaults::eager[Exit]", [["Variable", "present"], ["Call", "defaults::recover", []]]],
+        ["Match", ["Construct", "std::option::Option[Exit]::Some", [["Variable", "value"]]], [
+          ["Branch", "std::option::Option[Exit]::Some", ["value$1"], ["Variable", "value$1"]],
+          ["Branch", "std::option::Option[Exit]::None", [], ["Call", "defaults::recover", []]]
+        ]]]]],
+  ["Function", "defaults::eager[Exit]", [
+    ["Parameter", "option", "std::option::Option[Exit]"], ["Parameter", "fallback", "Exit"]
+  ], "Exit",
+    ["Match", ["Variable", "option"], [
+      ["Branch", "std::option::Option[Exit]::Some", ["value$1"], ["Variable", "value$1"]],
+      ["Branch", "std::option::Option[Exit]::None", [], ["Variable", "fallback"]]
+    ]]]
+]]

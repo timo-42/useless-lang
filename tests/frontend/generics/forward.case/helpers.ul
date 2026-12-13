@@ -1,0 +1,13 @@
+import std::option::{Option}
+
+public function wrap[T](value: T) -> Option[T] {
+    return Option[T]::Some(value)
+}
+
+public transform pick[A, B](first: A, ignored: B) -> A {
+    return first
+}
+
+public function nested[T](value: T) -> Option[Option[T]] {
+    return transform pick[Option[Option[T]], T](wrap[Option[T]](wrap[T](value)), value)
+}

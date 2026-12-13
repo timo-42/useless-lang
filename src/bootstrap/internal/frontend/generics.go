@@ -34,7 +34,16 @@ func (s *symbol) apply(args []*symbol) *symbol {
 		set = set.next[arg]
 	}
 	if set.value == nil {
-		set.value = &symbol{declaration: s.declaration, module: s.module, origin: s, arguments: args}
+		instance := &symbol{declaration: s.declaration, module: s.module, origin: s, arguments: args}
+		// Calls are resolved after all signatures have been checked. Share the
+		// substituted signature between the checker and Core lowering.
+		if s.function != nil {
+			instance.result = instance.substitute(s.result)
+			for _, param := range s.signature {
+				instance.signature = append(instance.signature, instance.substitute(param))
+			}
+		}
+		set.value = instance
 	}
 	return set.value
 }

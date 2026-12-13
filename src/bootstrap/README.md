@@ -80,6 +80,25 @@ value and a present value.
 
 <!-- example: result.ul -->
 
+## Choose when to evaluate a default
+
+Import `std::option::{Option, unwrap_or}` and write
+`transform unwrap_or[Exit](setting, recover())` to call `recover()`
+only when the setting is absent. An ordinary generic function evaluates
+both arguments before entering its body.
+
+Expand the [comparison program](../../tests/frontend/examples/defaults.ul)
+to see the two recovery calls in different positions.
+
+```sh
+"$out/ul" expand tests/frontend/examples/defaults.ul
+```
+
+A [generic transform for results](../../tests/frontend/examples/recover_result.ul)
+can use separate parameters for the success and error types.
+
+<!-- example: recover_result.ul -->
+
 ## Bind Boolean values with let
 
 In the [variables example](../../tests/frontend/examples/variables.ul), each `let` creates

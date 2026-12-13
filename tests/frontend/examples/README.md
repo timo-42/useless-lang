@@ -20,6 +20,8 @@ All examples currently exit with status 0 and produce no output.
 | [Conditionals](conditional.ul)                   | Select one branch with `if` and `else`.                                |
 | [Option](option.ul)                              | Read an optional Boolean setting.                                      |
 | [Result](result.ul)                              | Distinguish an error from a successful but missing value.              |
+| [Eager and lazy defaults](defaults.ul)           | Compare a generic function with the standard `unwrap_or` transform.    |
+| [Recover from an error](recover_result.ul)       | Write a transform with two independent type parameters.                |
 | [Transforms](transforms.ul)                      | Combine an explicit transform with `and` and `or`.                     |
 | [Functions and transforms](transforms/README.md) | Compare five programs using `ul expand`.                               |
 

@@ -1,10 +1,5 @@
 {
-  "spec": "spec/initial.md#generic-data-types",
-  "compile": false,
-  "diagnostics": [
-    {
-      "code": "expected_token",
-      "at": "["
-    }
-  ]
+  "spec": "spec/initial.md#generic-functions-and-transforms",
+  "compile": true,
+  "core": "../../backend/success.core"
 }

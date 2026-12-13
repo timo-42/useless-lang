@@ -3,7 +3,7 @@ package frontend
 import "strings"
 
 type checker struct {
-	concrete concreteTypes
+	concrete concreteInstances
 	infix    map[string]*symbol
 	entry    *symbol
 	resolved map[*expression]*symbol
@@ -69,6 +69,13 @@ func (s *symbol) resolveParameters(params []parameter) ([]*symbol, *Diagnostic) 
 }
 
 func (s *symbol) checkSignature() *Diagnostic {
+	s.parameters = make(map[string]*symbol)
+	for _, p := range s.typeParams {
+		if s.parameters[p.text] != nil || s.module.scope[p.text] != nil {
+			return s.module.problem(p, "duplicate_name", "type parameter already declared: "+p.text)
+		}
+		s.parameters[p.text] = &symbol{declaration: declaration{name: p}, module: s.module}
+	}
 	if f := s.function; f != nil {
 		params, d := s.resolveParameters(f.params)
 		if d != nil {
@@ -77,13 +84,6 @@ func (s *symbol) checkSignature() *Diagnostic {
 		s.signature = params
 		s.result, d = s.resolveType(f.result, true)
 		return d
-	}
-	s.parameters = make(map[string]*symbol)
-	for _, p := range s.typeParams {
-		if s.parameters[p.text] != nil || s.module.scope[p.text] != nil {
-			return s.module.problem(p, "duplicate_name", "type parameter already declared: "+p.text)
-		}
-		s.parameters[p.text] = &symbol{declaration: declaration{name: p}, module: s.module}
 	}
 	s.constructors = make(map[string][]*symbol)
 	for _, variant := range s.variants {
@@ -156,9 +156,14 @@ func (c *checker) checkExpression(s *symbol, e *expression, locals map[string]*s
 		if locals[e.name.text] != nil || fn == nil || fn.function == nil {
 			return nil, m.problem(e.name, "unknown_function", "unknown function "+e.name.text)
 		}
-		c.resolved[e] = fn
+		target, d := s.instantiate(fn, e.name, e.typeArgs, false)
+		if d != nil {
+			return nil, d
+		}
+		c.resolved[e] = target
+		// Calls between declarations form the cycle graph even when their type arguments change.
 		s.dependencies = append(s.dependencies, reference{e.name, fn})
-		return fn.result, c.checkArguments(s, e, fn.signature, locals)
+		return target.result, c.checkArguments(s, e, target.signature, locals)
 	}
 }
 
@@ -171,8 +176,8 @@ func (c *checker) checkArguments(s *symbol, e *expression, expected []*symbol, l
 		if d != nil {
 			return d
 		}
-		if kind != expected[i] {
-			return s.module.problem(arg.name, "type_mismatch", "argument must have type "+expected[i].typeName()+", got "+kind.typeName())
+		if want := expected[i]; kind != want {
+			return s.module.problem(arg.name, "type_mismatch", "argument must have type "+want.typeName()+", got "+kind.typeName())
 		}
 	}
 	return nil
