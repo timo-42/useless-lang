@@ -7,7 +7,7 @@ programs, check rejection before execution. Paths omit the source extension.
 
 ## Entry point
 
-[Entry rules](../../spec/initial.md#entry-point) · [Executable cases](../entry/)
+[Entry rules](../../spec/initial.md#entry-point) · [Executable cases](../frontend/)
 
 ```text
 function main() -> Exit {

@@ -53,8 +53,10 @@ operations it requires.
 
 ## References
 
+- [Core guide and JSON notation](../docs/core/README.md)
 - [Design goals](0003-language-design-goals.md)
 - [Functions](../rfcs/0004-functions.md)
 - [Closed types](../rfcs/0005-closed-types.md)
 - [Modules](../rfcs/0006-modules.md)
 - [Compiler tests](../tests/README.md)
+- [Proposed shared Core fixtures across compiler stages](0009-shared-core-tests.md)

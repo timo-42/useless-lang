@@ -5,7 +5,5 @@
     "0008"
   ],
   "compile": true,
-  "exit": 0,
-  "stdout": "",
-  "stderr": ""
+  "core": "../backend/success.core"
 }

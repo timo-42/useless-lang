@@ -1,9 +1,31 @@
 # Compiler tests
 
-Run the same programs and expectations against each compiler. Keep tests
-of compiler internals beside the implementation.
+A `.ul` file contains Useless source. A `.core` file contains a single
+[JSON S-expression](../docs/core/representation.md). A matching `.json`
+file gives the expected result for either input.
 
-## Run the suite
+| Suite      | Input                                         | Expected result                                                                               |
+| ---------- | --------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Frontend   | [success.ul](frontend/success.ul)             | [success.json](frontend/success.json) points to the expected Core tree.                       |
+| Backend    | [success.core](backend/success.core)          | [success.json](backend/success.json) gives the process status and optional output.            |
+| Validation | [wrong-name.core](validation/wrong-name.core) | [wrong-name.json](validation/wrong-name.json) records whether the validator should accept it. |
+
+## Run the stage tests
+
+Run the [bootstrap adapter](../src/bootstrap/integration/core_test.go)
+from the repository root with Go 1.24 or newer and Node on PATH.
+
+```sh
+(cd src/bootstrap && CGO_ENABLED=0 go test -count=1 -v ./integration -run '^Test(Frontend|Backend|Validation|CoreShape)$')
+```
+
+The frontend test compares the lowered function with the decoded tree.
+Whitespace and JSON formatting do not affect the comparison. The backend
+test loads the same tree directly, emits both targets and checks their
+behavior independently of lowering. The [validation suite](validation/README.md)
+checks invalid Core without invoking either compiler stage.
+
+## Run end-to-end conformance tests
 
 With Go 1.24 or newer and Node on PATH, run these commands from the
 repository root. The first builds the bootstrap compiler. The second runs
@@ -28,20 +50,25 @@ Native execution requires Linux AMD64, as used in [CI](../.github/workflows/boot
 
 ## Add a case
 
-Group cases by language topic under this directory. The runner discovers
-each `.ul` file and its matching `.json` file recursively. Both are required.
+Group cases by topic within `frontend/`, `backend/` or `validation/`.
+Each suite discovers input and expectation pairs recursively.
 See the [initial cases](conformance/initial.md) for the behaviors to cover.
 
-- For a program like [success.ul](entry/success.ul), set `compile` to
-  `true` and give the expected process `exit` (0 or 1). The runner compares
-  `stdout` and `stderr` exactly. Both default to empty strings.
-  See [success.json](entry/success.json).
-- For invalid source like [unknown.ul](entry/unknown.ul), set `compile` to
+- For valid source, set `compile` to `true` and `core` to the relative path
+  of a file under `backend/`, such as `../backend/success.core`. The
+  end-to-end runner uses the backend expectation for the resulting binary.
+  It only invokes the compiler CLI. A compiler can run this suite before
+  it has a Core adapter.
+- In the backend expectation, give the expected process `exit` (0 or 1).
+  Both suites compare `stdout` and `stderr` exactly. Both default to empty
+  strings. A source-only case can give these runtime expectations inline
+  instead of referencing Core.
+- For invalid source like [unknown.ul](frontend/unknown.ul), set `compile` to
   `false` and list the expected errors in `diagnostics` in emission order.
   Each needs a `code`. The optional `at` identifies the last occurrence of
   that text in the original source bytes. Omit it for a file-level error.
   The compiler must exit with 1 and produce no artifact.
-  See [unknown.json](entry/unknown.json).
+  See [unknown.json](frontend/unknown.json).
 - For a multi-file program, use a directory ending in `.case` containing
   `main.ul`, `main.json` and any imported files. The runner treats the
   directory as one case. A diagnostic's optional `path` is relative to that

@@ -1,0 +1,3 @@
+["Program", "main", [], [
+  ["Function", "main", [], "Exit", ["Construct", "Exit::Failure", []]]
+]]
