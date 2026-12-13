@@ -1,0 +1,11 @@
+{
+  "spec": "spec/initial.md#modules-and-imports",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "private_type",
+      "at": "Hidden",
+      "path": "checks/result.ul"
+    }
+  ]
+}

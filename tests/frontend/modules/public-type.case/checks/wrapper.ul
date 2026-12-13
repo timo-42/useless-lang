@@ -1,0 +1,3 @@
+public function wrap(value: Exit) -> Exit {
+    return value
+}

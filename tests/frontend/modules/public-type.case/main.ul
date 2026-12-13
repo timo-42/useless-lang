@@ -1,0 +1,12 @@
+import checks::result::{Check, completed}
+
+function main() -> Exit {
+    return match completed(Exit::Failure()) {
+        case Check::Completed(result) {
+            result
+        }
+        case Check::Skipped() {
+            Exit::Success()
+        }
+    }
+}

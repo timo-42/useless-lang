@@ -66,5 +66,17 @@ declaration lookup. Keeping these errors separate makes negative tests useful.
 The [shared tests](../../tests/README.md) use this notation directly.
 For example, [success.core](../../tests/backend/success.core) contains
 the complete program, and [success.json](../../tests/backend/success.json)
-gives its expected exit status. The bootstrap test adapter supports only
-the entry subset and reserves `unknown` for [dangling references](../../tests/validation/README.md).
+gives its expected exit status.
+
+## Fixture identities
+
+Use `main` for the entry function. Qualify every other function and user
+type with its defining module path, including declarations in the entry
+file. Append the constructor name to its owner's identity with `::`.
+Keep field and local names in their enclosing scopes. The built-in type
+and its constructors use `Exit`, `Exit::Success` and `Exit::Failure`.
+
+Visit imports depth first in source order. Emit each module once, after
+its dependencies. Preserve declaration order within the type and function
+lists and source order within each declaration. See the
+[public type fixture](../../tests/backend/modules/public-type.core).

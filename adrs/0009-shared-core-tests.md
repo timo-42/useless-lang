@@ -31,23 +31,28 @@ file. Store expectations in matching `.json` files. Use symbolic identities
 and ordered operands so test adapters can compare trees independently of
 whitespace and each compiler's internal numbering.
 
-- A [frontend case](../tests/frontend/success.json) points from source to
-  the expected tree. Compare the result of lowering before optimization.
-- A [backend case](../tests/backend/success.core) feeds that same tree to
-  each backend and checks the resulting program's behavior.
-- A [validation case](../tests/validation/README.md) supplies Core directly
-  to the validator. A malformed fixture fails before validation.
+Every build lowers source to a complete Core program before optimization.
+Both targets validate that program before evaluating or emitting it.
+Use two kinds of shared compiler fixture.
+
+- **Source → Core.** Each successful [frontend case](../tests/frontend/modules/import.case/main.json)
+  names its expected [Core program](../tests/backend/modules/import.core).
+  Compare the entire tree, including called functions and type declarations.
+  Invalid source specifies diagnostics and produces no Core.
+- **Core → binary.** Each backend case supplies Core directly to both
+  targets. Its expectation describes the executable's behavior or requires
+  [rejection before emission](../tests/backend/invalid/README.md).
+  Malformed fixture syntax always fails the test.
 
 ## Consequences
 
-The [bootstrap adapter](../src/bootstrap/integration/core_test.go) covers
-entry functions. The self-hosted compiler will need its own adapter.
-Extend the fixtures as each form becomes executable. Before comparing
-multi-module programs, agree on stable labels for their declarations and
-local binders.
+The [bootstrap adapter](../src/bootstrap/integration/core_test.go) checks
+the same Core trees at both boundaries. The self-hosted compiler will need
+its own adapter. Use the [fixture identity and ordering conventions](../docs/core/representation.md#fixture-identities)
+so the two implementations can compare trees.
 
-Keep end-to-end CLI tests for observable behavior. They reuse backend
-expectations without requiring the compiler to read or emit Core files.
+The CLI conformance runner composes these pairs. It follows each source
+case's Core reference to obtain the executable's expected behavior.
 The fixture notation stays private to compiler development.
 
 ## References

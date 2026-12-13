@@ -20,8 +20,8 @@ from a bootstrap build that needs only the Go toolchain.
 ## Decision
 
 Use `.ul` for source files. Pass the entry file, target and output path to
-[`ul compiler`](../src/bootstrap/README.md). For this single-file milestone,
-the source root is the entry file's directory.
+[`ul compiler`](../src/bootstrap/README.md). The bootstrap compiler uses the
+entry file's directory as the source root for [imports](../spec/initial.md#modules-and-imports).
 
 Map the validated Core constructor to status 0 for success or 1 for failure.
 Emit the artifact in memory, without an external assembler or linker.

@@ -1,0 +1,7 @@
+["Program", "main", [
+  ["Type", "Box", [
+    ["Constructor", "Box::Wrap", [["Field", "value", "Box"]]]
+  ]]
+], [
+  ["Function", "main", [], "Exit", ["Construct", "Exit::Success", []]]
+]]

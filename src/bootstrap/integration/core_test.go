@@ -13,71 +13,70 @@ import (
 	"github.com/timo-42/useless-lang/src/bootstrap/internal/frontend"
 )
 
-// Decode only the bootstrap subset. A malformed fixture must never count
-// as a successful rejection by the validator.
-func decodeCore(data []byte) (core.Function, error) {
-	var p []any
-	var f core.Function
-	if err := json.Unmarshal(data, &p); err != nil {
-		return f, err
+// Each Core record maps to a tagged array in declaration order. Check
+// shape here and leave all identity and type checks to the validator.
+func decodeCore(data []byte) (core.Program, error) {
+	var raw any
+	var program core.Program
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return program, err
 	}
-	if len(p) != 4 || p[0] != "Program" {
-		return f, fmt.Errorf("expected Program with entry, types and functions")
-	}
-	types, _ := p[2].([]any)
-	funcs, _ := p[3].([]any)
-	if types == nil || len(types) != 0 || len(funcs) != 1 {
-		return f, fmt.Errorf("expected no user types and one function")
-	}
-	fn, _ := funcs[0].([]any)
-	if len(fn) != 5 || fn[0] != "Function" {
-		return f, fmt.Errorf("expected Function with name, parameters, result and body")
-	}
-	f.Name, _ = fn[1].(string)
-	params, _ := fn[2].([]any)
-	if f.Name == "" || p[1] != f.Name || params == nil {
-		return f, fmt.Errorf("expected matching entry identity and parameter list")
-	}
-	for _, param := range params {
-		a, _ := param.([]any)
-		if len(a) != 3 || a[0] != "Parameter" || a[2] != "Exit" {
-			return f, fmt.Errorf("expected Exit parameter")
-		}
-		if name, _ := a[1].(string); name == "" {
-			return f, fmt.Errorf("missing parameter identity")
-		}
-		f.Parameters = append(f.Parameters, core.Exit)
-	}
-	// Zero is outside both sets of resolved identities.
-	switch fn[3] {
-	case "Exit":
-		f.Result = core.Exit
-	case "unknown":
-		f.Result = 0
-	default:
-		return f, fmt.Errorf("unexpected result label %v", fn[3])
-	}
-	body, _ := fn[4].([]any)
-	if len(body) != 3 || body[0] != "Construct" {
-		return f, fmt.Errorf("expected Construct with constructor and fields")
-	}
-	if fields, ok := body[2].([]any); !ok || len(fields) != 0 {
-		return f, fmt.Errorf("expected empty field list")
-	}
-	switch body[1] {
-	case "Exit::Success":
-		f.Body.Constructor = core.Success
-	case "Exit::Failure":
-		f.Body.Constructor = core.Failure
-	case "unknown":
-		f.Body.Constructor = 0
-	default:
-		return f, fmt.Errorf("unexpected constructor label %v", body[1])
-	}
-	return f, nil
+	err := decodeSlot(raw, reflect.ValueOf(&program).Elem())
+	return program, err
 }
 
-func readCore(t *testing.T, path string) core.Function {
+func decodeSlot(raw any, dst reflect.Value) error {
+	items, array := raw.([]any)
+	switch dst.Kind() {
+	case reflect.String:
+		name, ok := raw.(string)
+		if !ok || name == "" {
+			return fmt.Errorf("expected nonempty identity, got %v", raw)
+		}
+		dst.SetString(name)
+	case reflect.Slice:
+		if !array {
+			return fmt.Errorf("expected list of %s", dst.Type().Elem())
+		}
+		for _, item := range items {
+			element := reflect.New(dst.Type().Elem()).Elem()
+			if err := decodeSlot(item, element); err != nil {
+				return err
+			}
+			dst.Set(reflect.Append(dst, element))
+		}
+	case reflect.Interface:
+		if len(items) == 0 {
+			return fmt.Errorf("expected expression")
+		}
+		for _, form := range []core.Expr{core.Variable{}, core.Call{}, core.Let{}, core.Construct{}, core.Match{}} {
+			kind := reflect.TypeOf(form)
+			if items[0] == kind.Name() {
+				expr := reflect.New(kind).Elem()
+				if err := decodeSlot(raw, expr); err != nil {
+					return err
+				}
+				dst.Set(expr)
+				return nil
+			}
+		}
+		return fmt.Errorf("unknown expression tag %v", items[0])
+	case reflect.Struct:
+		if len(items) != dst.NumField()+1 || items[0] != dst.Type().Name() {
+			return fmt.Errorf("expected %s with %d operands", dst.Type().Name(), dst.NumField())
+		}
+		for i, arg := range items[1:] {
+			if err := decodeSlot(arg, dst.Field(i)); err != nil {
+				return fmt.Errorf("%s.%s: %w", dst.Type().Name(), dst.Type().Field(i).Name, err)
+			}
+		}
+	default:
+		return fmt.Errorf("unsupported Core slot %s", dst.Type())
+	}
+	return nil
+}
+
+func readCore(t *testing.T, path string) core.Program {
 	t.Helper()
 	f, err := decodeCore(read(t, path))
 	if err != nil {
@@ -88,10 +87,10 @@ func readCore(t *testing.T, path string) core.Function {
 
 func TestCoreShape(t *testing.T) {
 	for _, bad := range []string{
-		`["Program","main",[],[]]`,
+		`["Program","main",[],null]`,
 		`["Program","main",[],[["Function","main",[],"Exit",["Construct","Exit::Success"]]]]`,
-		`["Program","main",[],[["Function","main",[],"Exit",["Construct","Exit::Typo",[]]]]]`,
-		`["Program","main",[],[["Function","other",[],"Exit",["Construct","Exit::Success",[]]]]]`,
+		`["Program","main",[],[["Function","main",[],"Exit",["Construct","",[]]]]]`,
+		`["Program","main",[],[["Function",42,[],"Exit",["Construct","Exit::Success",[]]]]]`,
 	} {
 		if _, err := decodeCore([]byte(bad)); err == nil {
 			t.Errorf("accepted malformed fixture %s", bad)
@@ -107,8 +106,8 @@ func TestFrontend(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range cases {
-		t.Run(filepath.Base(c.source), func(t *testing.T) {
-			got, d := frontend.Lower(filepath.Base(c.source), string(read(t, c.source)))
+		t.Run(filepath.ToSlash(c.source), func(t *testing.T) {
+			got, d := frontend.LowerModules(filepath.Base(c.source), string(read(t, c.source)), os.DirFS(filepath.Dir(c.source)))
 			if !*c.Compile {
 				if d == nil || d.Code != c.Diagnostics[0].Code {
 					t.Fatalf("expected %s, got %+v", c.Diagnostics[0].Code, d)
@@ -118,11 +117,12 @@ func TestFrontend(t *testing.T) {
 			if d != nil {
 				t.Fatal(d)
 			}
-			if c.Core != "" {
-				want := readCore(t, c.Core)
-				if !reflect.DeepEqual(got, want) {
-					t.Fatalf("lowered %+v, want %+v from %s", got, want, c.Core)
-				}
+			if err := core.Validate(got); err != nil {
+				t.Fatal(err)
+			}
+			want := readCore(t, c.Core)
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("lowered %+v, want %+v from %s", got, want, c.Core)
 			}
 		})
 	}
@@ -135,14 +135,20 @@ func TestBackend(t *testing.T) {
 	}
 	for _, path := range paths {
 		t.Run(filepath.Base(path), func(t *testing.T) {
-			f := readCore(t, path)
+			program := readCore(t, path)
 			want, err := backendExpectation(path)
 			if err != nil {
 				t.Fatal(err)
 			}
 			for _, target := range []string{backend.Wasm, backend.LinuxAMD64} {
 				t.Run(target, func(t *testing.T) {
-					data, err := backend.Emit(target, f)
+					data, err := backend.Emit(target, program)
+					if want.Reject {
+						if err == nil || data != nil {
+							t.Fatal("expected invalid Core to fail before emission")
+						}
+						return
+					}
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -152,30 +158,6 @@ func TestBackend(t *testing.T) {
 					}
 					checkArtifact(t, repoRoot, target, out, want)
 				})
-			}
-		})
-	}
-}
-
-func TestValidation(t *testing.T) {
-	paths, err := inputs(filepath.Join(repoRoot, "tests/validation"), ".core")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, path := range paths {
-		t.Run(filepath.Base(path), func(t *testing.T) {
-			var want struct {
-				Valid *bool `json:"valid"`
-			}
-			if err := decodeExpectation(sidecar(path), &want); err != nil {
-				t.Fatal(err)
-			}
-			if want.Valid == nil {
-				t.Fatal("missing valid")
-			}
-			f := readCore(t, path)
-			if err := core.Validate(f); (err == nil) != *want.Valid {
-				t.Fatalf("expected valid=%t, got %v", *want.Valid, err)
 			}
 		})
 	}

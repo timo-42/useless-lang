@@ -9,7 +9,7 @@ import (
 func TestTrivia(t *testing.T) {
 	src := "// café\r\npublic\tfunction main ()->Exit{return// ☀\r\nExit :: Failure ( ) }//done"
 	f, d := Lower("main.ul", src)
-	if d != nil || f.Body.Constructor != core.Failure {
+	if d != nil || f.Functions[0].Body.(core.Construct).Constructor != core.Failure {
 		t.Fatalf("%+v, %+v", f, d)
 	}
 }
