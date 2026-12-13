@@ -139,8 +139,8 @@ lowering optimizations.
 
 ## Conditionals
 
-[RFC 0008](../../rfcs/0008-conditionals.md) specifies Boolean literals
-and conditional expressions. The following examples use exploratory syntax.
+[RFC 0008](../../rfcs/0008-conditionals.md) specifies conditional expressions
+using ordinary Boolean constructors. The following examples use exploratory syntax.
 
 Surface `if` is standard sugar over `Case`:
 

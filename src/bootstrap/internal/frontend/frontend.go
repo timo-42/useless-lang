@@ -16,18 +16,6 @@ type module struct {
 	scope      map[string]*symbol
 	exports    map[string]*symbol
 	locals     []*symbol
-	boolType   *symbol
-}
-
-// Generated constructors refer to the standard type even when a local
-// declaration is named Bool. Keep the original keyword for diagnostics.
-func (m *module) constructorOwner(owner token) *symbol {
-	switch owner.text {
-	case "true", "false", "if":
-		return m.boolType
-	default:
-		return m.scope[owner.text]
-	}
 }
 
 type symbol struct {
@@ -141,16 +129,6 @@ func (l *loader) load(name, file, source string) (*module, *Diagnostic) {
 			m.scope[name.text] = s
 		}
 	}
-	if parsed.boolUse.text != "" {
-		dep := m
-		if name != "std::bool" {
-			dep, d = l.dependency(m, []string{"std", "bool"}, parsed.boolUse)
-			if d != nil {
-				return nil, d
-			}
-		}
-		m.boolType = dep.exports["Bool"]
-	}
 	l.modules[name] = m
 	l.order = append(l.order, m)
 	return m, nil
@@ -161,16 +139,12 @@ func (l *loader) loadImport(m *module, imp selection) (*module, *Diagnostic) {
 	for i, t := range imp.path {
 		parts[i] = t.text
 	}
-	at := imp.path[0]
-	at.span.End = imp.path[len(imp.path)-1].span.End
-	return l.dependency(m, parts, at)
-}
-
-func (l *loader) dependency(m *module, parts []string, at token) (*module, *Diagnostic) {
 	name := strings.Join(parts, "::")
 	if dep := l.modules[name]; dep != nil {
 		return dep, nil
 	}
+	at := imp.path[0]
+	at.span.End = imp.path[len(imp.path)-1].span.End
 	for i, active := range l.active {
 		if active == name {
 			chain := strings.Join(l.active[i:], " -> ") + " -> " + name

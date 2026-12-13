@@ -54,7 +54,7 @@ func (c *checker) lowerExpr(m *module, e *expression) core.Expr {
 	if e.subject != nil {
 		match := core.Match{Subject: c.lowerExpr(m, e.subject)}
 		for _, b := range e.branches {
-			branch := core.Branch{Constructor: c.id(m.constructorOwner(b.owner)) + "::" + b.constructor.text, Body: c.lowerBlock(m, b.body)}
+			branch := core.Branch{Constructor: c.id(c.resolved[e]) + "::" + b.constructor.text, Body: c.lowerBlock(m, b.body)}
 			for _, name := range b.names {
 				branch.Names = append(branch.Names, name.text)
 			}
@@ -70,7 +70,7 @@ func (c *checker) lowerExpr(m *module, e *expression) core.Expr {
 		args = append(args, c.lowerExpr(m, arg))
 	}
 	if e.constructor.text != "" {
-		return core.Construct{Constructor: c.id(m.constructorOwner(e.name)) + "::" + e.constructor.text, Fields: args}
+		return core.Construct{Constructor: c.id(m.scope[e.name.text]) + "::" + e.constructor.text, Fields: args}
 	}
 	return core.Call{Function: c.id(c.resolved[e]), Arguments: args}
 }

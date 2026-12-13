@@ -1,10 +1,10 @@
 {
-  "spec": "spec/initial.md#boolean-literals-and-conditionals",
+  "spec": "spec/initial.md#conditional-expressions",
   "compile": false,
   "diagnostics": [
     {
       "code": "type_mismatch",
-      "at": "false"
+      "at": "Bool"
     }
   ]
 }

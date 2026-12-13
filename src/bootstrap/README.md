@@ -91,12 +91,13 @@ echo "$?"
 
 ## Use conditional expressions
 
-The [conditional example](../../examples/conditional.ul) uses a Boolean
-literal without importing library names. Each branch ends in a value.
+The [conditional example](../../examples/conditional.ul) imports `Bool`
+from `std::bool` and constructs the condition with `Bool::True()`.
+Each branch ends in a value.
 Use the result in a binding, as an argument or after `return`.
 
 ```text
-let enabled = true
+let enabled = Bool::True()
 return if enabled {
     Exit::Success()
 } else {
@@ -104,8 +105,8 @@ return if enabled {
 }
 ```
 
-The example exits with status 0. Changing `true` to `false` selects the
-alternative and gives status 1. An `else if` chain needs a final `else`.
+The example exits with status 0. Changing `Bool::True()` to
+`Bool::False()` selects the alternative and gives status 1. An `else if` chain needs a final `else`.
 
 ## Diagnostics
 

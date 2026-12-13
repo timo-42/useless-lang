@@ -126,7 +126,7 @@ func (c *checker) checkExpression(s *symbol, e *expression, locals map[string]*s
 		}
 		return kind, nil
 	case e.constructor.text != "":
-		kind := m.constructorOwner(e.name)
+		kind := m.scope[e.name.text]
 		if kind == nil || kind.function != nil {
 			return nil, m.problem(e.name, "unknown_type", "unknown type "+e.name.text)
 		}
@@ -168,14 +168,16 @@ func (c *checker) checkMatch(s *symbol, e *expression, locals map[string]*symbol
 		return nil, d
 	}
 	m := s.module
-	if e.name.text == "if" && kind != m.boolType {
+	conditional := e.name.text == "if"
+	if conditional && c.id(kind) != "std::bool::Bool" {
 		return nil, m.problem(e.subject.name, "type_mismatch", "if condition must have type std::bool::Bool")
 	}
+	c.resolved[e] = kind
 	seen := make(map[string]bool)
 	var result *symbol
 	for _, b := range e.branches {
 		fields, exists := kind.constructors[b.constructor.text]
-		if m.constructorOwner(b.owner) != kind || !exists {
+		if !exists || (!conditional && m.scope[b.owner.text] != kind) {
 			return nil, m.problem(b.constructor, "invalid_case", "case does not name a constructor of the matched type")
 		}
 		if seen[b.constructor.text] {

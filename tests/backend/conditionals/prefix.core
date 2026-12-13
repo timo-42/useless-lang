@@ -28,12 +28,12 @@
     ["Call", "std::bool::not_equal", [["Variable", "left"], ["Variable", "right"]]]],
   ["Function", "main", [], "Exit",
     ["Let", "if_enabled", ["Construct", "std::bool::Bool::True", []],
-      ["Let", "true_value", ["Construct", "std::bool::Bool::True", []],
-        ["Let", "false_value", ["Construct", "std::bool::Bool::False", []],
+      ["Let", "true", ["Construct", "std::bool::Bool::True", []],
+        ["Let", "false", ["Construct", "std::bool::Bool::False", []],
           ["Let", "else_value", ["Call", "std::bool::not", [
             ["Match", ["Variable", "if_enabled"], [
-              ["Branch", "std::bool::Bool::True", [], ["Variable", "false_value"]],
-              ["Branch", "std::bool::Bool::False", [], ["Variable", "true_value"]]
+              ["Branch", "std::bool::Bool::True", [], ["Variable", "false"]],
+              ["Branch", "std::bool::Bool::False", [], ["Variable", "true"]]
             ]]
           ]],
             ["Match", ["Variable", "else_value"], [

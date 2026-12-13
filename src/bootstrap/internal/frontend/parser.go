@@ -51,15 +51,13 @@ type selection struct {
 }
 
 type syntax struct {
-	boolUse      token
 	imports      []selection
 	declarations []declaration
 }
 
 type parser struct {
-	boolUse token
-	tokens  []token
-	err     *Diagnostic
+	tokens []token
+	err    *Diagnostic
 }
 
 func (p *parser) peek() token { return p.tokens[0] }
@@ -94,7 +92,7 @@ func (p *parser) name() token {
 
 func identifier(name string) bool {
 	switch name {
-	case "function", "let", "return", "type", "match", "case", "import", "public", "true", "false", "if", "else":
+	case "function", "let", "return", "type", "match", "case", "import", "public", "if", "else":
 		return false
 	}
 	if len(name) == 0 || !letter(name[0]) {
@@ -146,7 +144,6 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 		}
 		file.declarations = append(file.declarations, d)
 	}
-	file.boolUse = p.boolUse
 	return file, p.err
 }
 
@@ -196,16 +193,7 @@ func (p *parser) block(returnRequired bool) block {
 
 func (p *parser) expression() *expression {
 	start := p.peek()
-	if p.accept("true") || p.accept("false") {
-		p.useBool(start)
-		ctor := "True"
-		if start.text == "false" {
-			ctor = "False"
-		}
-		return &expression{name: start, constructor: token{text: ctor, span: start.span}, call: true}
-	}
 	if p.accept("if") {
-		p.useBool(start)
 		condition := p.expression()
 		yes := p.block(false)
 		p.expect("else")
@@ -216,8 +204,8 @@ func (p *parser) expression() *expression {
 			no = p.block(false)
 		}
 		return &expression{name: start, subject: condition, branches: []branch{
-			{owner: start, constructor: token{text: "True", span: start.span}, body: yes},
-			{owner: start, constructor: token{text: "False", span: start.span}, body: no},
+			{constructor: token{text: "True", span: start.span}, body: yes},
+			{constructor: token{text: "False", span: start.span}, body: no},
 		}}
 	}
 	if p.accept("match") {
@@ -263,11 +251,4 @@ func (p *parser) expression() *expression {
 		p.expect(")")
 	}
 	return e
-}
-
-// Record the first use for resolving the implicit standard module dependency.
-func (p *parser) useBool(at token) {
-	if p.boolUse.text == "" {
-		p.boolUse = at
-	}
 }

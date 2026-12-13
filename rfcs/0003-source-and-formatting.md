@@ -23,7 +23,7 @@ NUL and a bare carriage return at their first offending byte.
 
 Identifiers start with an ASCII letter and continue with ASCII letters,
 digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
-`type`, `match`, `case`, `import`, `public`, `true`, `false`, `if` and `else`.
+`type`, `match`, `case`, `import`, `public`, `if` and `else`.
 Match whole words so that `match_result` and `if_enabled` remain identifiers.
 
 ```text
@@ -38,7 +38,7 @@ Reject the binding at `case` because a keyword cannot name a value.
 Use a fixed grammar. A parser can recognize a file without reading imports.
 The following grammar collects the forms from
 [functions](0004-functions.md), [closed types](0005-closed-types.md),
-[modules](0006-modules.md) and [Boolean literals and conditionals](0008-conditionals.md).
+[modules](0006-modules.md) and [Conditional expressions](0008-conditionals.md).
 A name is a non-keyword identifier. Brackets mean optional and braces mean repetition.
 
 ```text
@@ -53,8 +53,7 @@ constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
-expression  = name | name arguments | variant arguments | match | boolean | conditional
-boolean     = "true" | "false"
+expression  = name | name arguments | variant arguments | match | conditional
 conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name

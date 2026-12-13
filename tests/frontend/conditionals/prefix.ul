@@ -1,13 +1,13 @@
-import std::bool::{not}
+import std::bool::{Bool, not}
 
 function main() -> Exit {
-    let if_enabled = true
-    let true_value = true
-    let false_value = false
+    let if_enabled = Bool::True()
+    let true = Bool::True()
+    let false = Bool::False()
     let else_value = not(if if_enabled {
-        false_value
+        false
     } else {
-        true_value
+        true
     })
     return if else_value {
         Exit::Success()

@@ -35,7 +35,7 @@ NUL and a bare carriage return at their first offending byte.
 
 Identifiers start with an ASCII letter and continue with ASCII letters,
 digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
-`type`, `match`, `case`, `import`, `public`, `true`, `false`, `if` and `else`.
+`type`, `match`, `case`, `import`, `public`, `if` and `else`.
 Match whole words so that `match_result` and `if_enabled` remain identifiers.
 
 A name is a non-keyword identifier. Parse each file independently of its
@@ -53,8 +53,7 @@ constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
-expression  = name | name arguments | variant arguments | match | boolean | conditional
-boolean     = "true" | "false"
+expression  = name | name arguments | variant arguments | match | conditional
 conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name
@@ -90,7 +89,7 @@ must produce the same bytes as formatting once.
   from the declared result type.
 - Only a function body can contain `return`, in that final position.
   A [match](#closed-types-and-matching) or
-  [conditional](#boolean-literals-and-conditionals) branch ends with an
+  [conditional](#conditional-expressions) branch ends with an
   expression whose value becomes the value of the enclosing expression.
 - For this first subset, reject cycles in the function call graph, including
   calls in unselected branches. Report the chain of calls forming the cycle.
@@ -164,19 +163,17 @@ All four functions take and return only `Bool`. They follow the
 - `not_equal(left, right)` and `xor(left, right)` return true exactly when
   the constructors differ.
 
-## Boolean literals and conditionals
+## Conditional expressions
 
-[RFC 0008](../rfcs/0008-conditionals.md) · [Conformance cases](../tests/conformance/initial.md#boolean-literals-and-conditionals)
+[RFC 0008](../rfcs/0008-conditionals.md) · [Conformance cases](../tests/conformance/initial.md#conditional-expressions)
 
-`true` and `false` construct the standard [Boolean](#booleans) values
-`Bool::True()` and `Bool::False()`. Literals and conditionals resolve
-the standard type directly, even in a file that declares its own `Bool`.
-They introduce no names into scope. Naming the standard type, its
-constructors or library functions still requires explicit imports.
+Construct [Boolean](#booleans) values with `Bool::True()` and `Bool::False()`.
+The words `true` and `false` are ordinary identifiers. A conditional does
+not import any names or modules.
 
 An `if` expression evaluates its condition once. Require the exact standard
 Boolean type and report a mismatch at the condition. Evaluate only the
-first block for true and only the alternative for false. Every conditional
+first block for `Bool::True()` and only the alternative for `Bool::False()`. Every conditional
 requires an `else`. An `else if` is a nested conditional in the alternative.
 
 Check both branches using the [match block rules](#closed-types-and-matching).

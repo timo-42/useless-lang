@@ -1,5 +1,7 @@
+import std::bool::{Bool}
+
 function main() -> Exit {
-    let enabled = true
+    let enabled = Bool::True()
     return if enabled {
         return Exit::Success()
     } else {

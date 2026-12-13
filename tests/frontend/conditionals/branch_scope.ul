@@ -1,7 +1,9 @@
+import std::bool::{Bool}
+
 function main() -> Exit {
-    let result = if false {
+    let result = if Bool::False() {
         Exit::Failure()
-    } else if true {
+    } else if Bool::True() {
         let status = Exit::Success()
         status
     } else {
