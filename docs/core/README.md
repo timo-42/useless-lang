@@ -32,7 +32,7 @@ defines one function. That function takes no parameters and returns an
 [ADR 0004](../../adrs/0004-typed-core.md) defines the five forms.
 The [language specification](../../spec/initial.md) supplies their source
 semantics. This guide uses JSON arrays as the concrete notation for those
-forms. The notation is illustrative and private. The compiler has no JSON
+forms. The shared tests store one tree per `.core` file. The compiler has no JSON
 Core input or output command.
 
 The [Go bootstrap](../../src/bootstrap/internal/core/core.go) represents
@@ -43,6 +43,6 @@ describe the intended design. The [self-hosted compiler](../../src/compiler/)
 has yet to be implemented.
 
 [Proposed ADR 0009](../../adrs/0009-shared-core-tests.md) describes how
-both implementations could share validation cases. The separate
+both implementations could share frontend, backend and validation cases. The separate
 [reference evaluator experiment](../../ideas/compiler/core-experiment.md)
 explores a larger language with its own syntax.

@@ -16,8 +16,9 @@ function main() -> Exit {
 ]]
 ```
 
-This program passes validation and exits with status 1. The corresponding
-[entry fixture](../../tests/ir/entry.jsonl) expects `valid` to be true.
+This program passes validation. The corresponding
+[Core fixture](../../tests/backend/failure.core) has an
+[expected exit status](../../tests/backend/failure.json) of 1.
 
 ## All five forms in the intended language
 

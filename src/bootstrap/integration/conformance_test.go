@@ -85,11 +85,15 @@ func checkProgram(t *testing.T, root, compiler, target string, c fixture) {
 	if !bytes.Equal(artifact, read(t, compile("second"))) {
 		t.Fatal("different bytes on repeated build")
 	}
+	checkArtifact(t, root, target, out, c.runtimeExpectation)
+}
+
+func checkArtifact(t *testing.T, root, target, out string, c runtimeExpectation) {
 	var run *exec.Cmd
 	if target == "wasm" {
 		run = exec.Command("node", filepath.Join(root, "tools/run-wasm.mjs"), out)
 	} else {
-		file, err := elf.NewFile(bytes.NewReader(artifact))
+		file, err := elf.NewFile(bytes.NewReader(read(t, out)))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -165,7 +169,7 @@ func TestWasmHostError(t *testing.T) {
 
 // Keep the introductory example covered by the success fixture.
 func TestFirstExample(t *testing.T) {
-	if !bytes.Equal(read(t, "../../../examples/first.ul"), read(t, "../../../tests/entry/success.ul")) {
-		t.Fatal("examples/first.ul differs from tests/entry/success.ul")
+	if !bytes.Equal(read(t, "../../../examples/first.ul"), read(t, "../../../tests/frontend/success.ul")) {
+		t.Fatal("examples/first.ul differs from tests/frontend/success.ul")
 	}
 }

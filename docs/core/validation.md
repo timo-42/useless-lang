@@ -1,6 +1,6 @@
 # Validation
 
-[Core guide](README.md) · [Shared test cases](../../tests/ir/README.md)
+[Core guide](README.md) · [Shared test cases](../../tests/validation/README.md)
 
 Given declarations, signatures and bodies, recompute types independently
 of the source checker. [ADR 0004](../../adrs/0004-typed-core.md) calls for
@@ -44,6 +44,6 @@ calls in every branch, even when the input is a known constructor.
 The [current validator](../../src/bootstrap/internal/core/core.go) checks
 the entry signature and the identity of the fieldless constructor. The
 [backend](../../src/bootstrap/internal/backend/backend.go) calls it before
-emission. The [six entry cases](../../tests/ir/entry.jsonl) cover both
+emission. The [backend](../../tests/backend/) and [validation cases](../../tests/validation/README.md) cover both
 valid values, the wrong name, an unexpected parameter, an unknown result
 type and a dangling constructor reference.

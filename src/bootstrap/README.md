@@ -33,7 +33,7 @@ echo "$?"
 ```
 
 Both programs produce no output. The shell prints their exit status, 0.
-Compile [the failure case](../../tests/entry/failure.ul) instead to
+Compile [the failure case](../../tests/frontend/failure.ul) instead to
 observe status 1. Check compilation succeeded before running an output.
 Failed compilation leaves any previous artifact in place.
 
@@ -44,7 +44,7 @@ file or internal errors. It reports the first source error on standard
 error. Use `--diagnostics jsonl` for a structured diagnostic.
 
 ```sh
-"$out/ul" compiler --target wasm --diagnostics jsonl tests/entry/unknown.ul -o "$out/bad.wasm"
+"$out/ul" compiler --target wasm --diagnostics jsonl tests/frontend/unknown.ul -o "$out/bad.wasm"
 ```
 
 Expect `unknown_constructor` at `Unknown`. Locations are relative to the

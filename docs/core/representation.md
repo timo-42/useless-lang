@@ -63,6 +63,8 @@ list in `["Construct", "Exit::Success"]` breaks the shape. In contrast,
 `["Construct", "Exit::Missing", []]` has the right shape and fails during
 declaration lookup. Keeping these errors separate makes negative tests useful.
 
-The [entry fixtures](../../tests/ir/README.md) use a flat JSON object per
-line for the current subset. The object carries the test name and expected
-outcome alongside the inputs. Neither belongs in a Core program.
+The [shared tests](../../tests/README.md) use this notation directly.
+For example, [success.core](../../tests/backend/success.core) contains
+the complete program, and [success.json](../../tests/backend/success.json)
+gives its expected exit status. The bootstrap test adapter supports only
+the entry subset and reserves `unknown` for [dangling references](../../tests/validation/README.md).
