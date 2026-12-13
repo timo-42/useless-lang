@@ -6,8 +6,8 @@ Should adding two values always give the exact mathematical sum, or should the t
 
 This note explores one possible design. All syntax, library names and
 compiler behavior below are hypothetical. The examples go beyond the
-[draft grammar](../../rfcs/0003-source-and-formatting.md) and the
-[proposed Core](../../adrs/0004-typed-core.md).
+[grammar](../../rfcs/0003-source-and-formatting.md) and the
+[typed Core](../../adrs/0004-typed-core.md).
 
 ## Goals
 

@@ -1,6 +1,6 @@
 # ADR 0004 — Validate a small typed Core
 
-Status — Proposed
+Status — Accepted
 
 Date — 2026-12-13
 
@@ -19,8 +19,8 @@ representation gives us a place to inspect what each compiler understood.
 
 ## Decision
 
-Propose a private Core with typed function definitions, resolved declaration
-identities and five expression forms for the current drafts.
+Use a private Core with typed function definitions, resolved declaration
+identities and five expression forms for the initial language.
 
 | Form      | Meaning                                                  |
 | --------- | -------------------------------------------------------- |
@@ -37,7 +37,7 @@ a process status. Core has no process-specific expression.
 Give the validator the type declarations, function signatures and bodies.
 Have it recompute expression types from those inputs independently of the
 source checker. Check scope, call and field arguments, branch coverage,
-result types and the proposed restrictions on cycles. Run it before code
+result types and the restrictions on cycles. Run it before code
 generation and after each transformation in compiler tests.
 
 ## Consequences

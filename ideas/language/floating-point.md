@@ -6,8 +6,8 @@ How much precision and exception behavior should a reader be able to infer from 
 
 This note explores one possible design. All syntax, library names and
 compiler behavior below are hypothetical. The examples go beyond the
-[draft grammar](../../rfcs/0003-source-and-formatting.md) and the
-[proposed Core](../../adrs/0004-typed-core.md).
+[grammar](../../rfcs/0003-source-and-formatting.md) and the
+[typed Core](../../adrs/0004-typed-core.md).
 
 ## Goals
 

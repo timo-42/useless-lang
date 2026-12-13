@@ -6,7 +6,7 @@ numbers and snippets apply only within that experiment. They do not
 describe a shipped compiler or commit Useless to a release plan.
 
 Start with the [language goals](../adrs/0003-language-design-goals.md),
-[active proposals](../rfcs/index.md) or [accepted rules](../spec/index.md)
+[RFCs](../rfcs/index.md) or [accepted rules](../spec/index.md)
 when checking the project's position. [Add an idea](../CONTRIBUTING.md#capture-an-idea)
 without numbering it. Link a later RFC or ADR back to the research.
 
@@ -14,9 +14,9 @@ without numbering it. Link a later RFC or ADR back to the research.
 
 - The [first program](../rfcs/0002-first-program.md) returns a process status.
   The [source experiment](language/source-experiment.md) prints a selected data value.
-- The [proposed private Core](../adrs/0004-typed-core.md) uses five forms.
+- The [private Core](../adrs/0004-typed-core.md) uses five forms.
   The [larger Core](compiler/typed-core.md) explores public serialization and generics.
-- The [grammar draft](../rfcs/0003-source-and-formatting.md) allows parsing a file in isolation.
+- The [grammar](../rfcs/0003-source-and-formatting.md) allows parsing a file in isolation.
   [Imported syntax](language/macros.md) tests the cost of relaxing that property.
 
 ## Language

@@ -1,6 +1,6 @@
 # ADR 0005 — Produce structured compiler diagnostics
 
-Status — Proposed
+Status — Accepted
 
 Date — 2026-12-13
 
@@ -19,13 +19,13 @@ message. Both compiler stages should support the same repair workflow.
 
 ## Decision
 
-Propose one record per diagnostic with a stable code, phase, severity,
+Produce one record per diagnostic with a stable code, phase, severity,
 message, primary location and structured details. Identify source locations
 by source-root-relative path and a zero-based, half-open byte range in the
 original file. Use a file-level location when no token exists.
 
-For example, the [missing branch example](../rfcs/0005-closed-types.md)
-would identify the match expression, use code `missing_case` and include
+The [missing branch diagnostic](../rfcs/0005-closed-types.md)
+identifies the match expression, uses code `missing_case` and includes
 `Check::Cancelled` in the list of missing constructors. Order the list by
 constructor declaration order.
 

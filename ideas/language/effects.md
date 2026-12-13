@@ -6,7 +6,7 @@ Which effects should appear in public signatures?
 
 If a helper starts reading a configuration file, should callers learn about
 that change at compile time? Consider extending the
-[function draft](../../rfcs/0004-functions.md) with an explicit boundary.
+[function rules](../../rfcs/0004-functions.md) with an explicit boundary.
 
 ```text
 function parse(source: Bytes) -> Configuration

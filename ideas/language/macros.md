@@ -4,7 +4,7 @@ Status — Idea
 
 Can expansion stay predictable and preserve source locations?
 
-The [draft grammar](../../rfcs/0003-source-and-formatting.md) allows parsing
+The [grammar](../../rfcs/0003-source-and-formatting.md) allows parsing
 one file without reading imports. Can a library provide reusable control
 flow while keeping that property?
 
@@ -14,7 +14,7 @@ Consider an assertion that computes a diagnostic only when a check fails.
 assert(ready(), describe_failure())
 ```
 
-An ordinary call under the [function draft](../../rfcs/0004-functions.md)
+An ordinary call under the [function rules](../../rfcs/0004-functions.md)
 evaluates both arguments. A transformation could evaluate the condition
 once and move the diagnostic into the failing branch. The call now hides
 a difference in evaluation order. An explicit match would show it directly.

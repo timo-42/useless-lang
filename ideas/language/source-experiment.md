@@ -4,7 +4,7 @@ Status — Idea
 
 How small could a fully annotated source language be?
 
-Compare this alternative with the [entry function](../../rfcs/0002-first-program.md) and [draft grammar](../../rfcs/0003-source-and-formatting.md). Here a project selects a data value to evaluate using the [Core experiment](../compiler/core-experiment.md). The extension and syntax are illustrative.
+Compare this alternative with the [entry function](../../rfcs/0002-first-program.md) and [grammar](../../rfcs/0003-source-and-formatting.md). Here a project selects a data value to evaluate using the [Core experiment](../compiler/core-experiment.md). The extension and syntax are illustrative.
 
 ## Project and modules
 

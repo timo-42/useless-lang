@@ -6,7 +6,7 @@ Do call-scoped borrows work for compiler data structures?
 
 A parser needs to retain an input buffer, create a tree and associate errors
 with source locations. Can it do that without storing references into the
-buffer? The [closed types draft](../../rfcs/0005-closed-types.md) leaves tree
+buffer? The [closed type rules](../../rfcs/0005-closed-types.md) leave tree
 storage open.
 
 ## One owner and temporary borrows

@@ -1,9 +1,9 @@
 # useless-lang
 
 [Useless Language (ul)](adrs/0001-language-name.md) is an experiment in
-language design. The project is at the design stage.
-No language features, implementation language or compilation target have been
-chosen yet.
+language design. The [initial specification](spec/index.md) covers the first
+executable program. The bootstrap implementation language and compilation
+target remain open.
 
 The goal is to build a bootstrap compiler first and eventually write the
 compiler in Useless itself.

@@ -4,7 +4,7 @@ Status — Idea
 
 When should the compiler add primitives or type abstractions?
 
-Compare this design with the five forms in [proposed ADR 0004](../../adrs/0004-typed-core.md). A larger Core could encode [generics](../language/generics.md) using the following forms.
+Compare this design with the five forms in [ADR 0004](../../adrs/0004-typed-core.md). A larger Core could encode [generics](../language/generics.md) using the following forms.
 
 ```text
 (var T)                         scoped type variable

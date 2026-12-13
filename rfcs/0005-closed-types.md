@@ -1,6 +1,6 @@
 # RFC 0005 — Closed types and exhaustive matching
 
-Status — Draft
+Status — Accepted
 
 ## Motivation and examples
 
@@ -68,7 +68,7 @@ need to ignore a field when matching a record?
 
 ## Implementation
 
-- [ ] Link updated specification
-- [ ] Add positive and negative conformance cases
+- [x] [Specify closed types and matching](../spec/initial.md#closed-types-and-matching)
+- [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#closed-types-and-matching)
 - [ ] Implement and test affected stages
 - [ ] Update examples and documentation

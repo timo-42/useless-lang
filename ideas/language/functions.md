@@ -4,7 +4,7 @@ Status — Idea
 
 How do closures, partial calls, recursion and loops fit together?
 
-The [function draft](../../rfcs/0004-functions.md) limits calls to an acyclic graph. A recursive descent parser soon runs into mutually recursive functions. Compare a parser that calls itself for a nested expression with one that keeps an explicit stack and loops. Both should diagnose excessive nesting at the same input location.
+The [function rules](../../rfcs/0004-functions.md) limit calls to an acyclic graph. A recursive descent parser soon runs into mutually recursive functions. Compare a parser that calls itself for a nested expression with one that keeps an explicit stack and loops. Both should diagnose excessive nesting at the same input location.
 
 ## Recursion and ordered clauses
 
@@ -16,7 +16,7 @@ function factorial(number: Integer) -> Integer
     case value => value * factorial(value - 1)
 ```
 
-This example needs a nonnegative input. Exhaustiveness alone cannot prove termination. A negative argument still matches the second clause. An alternative is to keep the draft’s single function body and put an explicit match inside it.
+This example needs a nonnegative input. Exhaustiveness alone cannot prove termination. A negative argument still matches the second clause. An alternative is to keep the language’s single function body and put an explicit match inside it.
 
 Try constructors, tuples, integer literals and nested patterns. Evaluate a guard only after matching its pattern. Count only unguarded branches toward coverage. Report a clause hidden by an earlier unconditional match at its own location. Lower nested patterns to simple matches while evaluating the input once.
 

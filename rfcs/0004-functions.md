@@ -1,6 +1,6 @@
 # RFC 0004 — Functions and immutable bindings
 
-Status — Draft
+Status — Accepted
 
 ## Motivation and examples
 
@@ -66,7 +66,7 @@ it. A bare `return` without a result expression is also invalid.
 ## Bootstrap impact
 
 The [grammar](0003-source-and-formatting.md) lets the parser enforce the
-position of `return`. The [proposed Core](../adrs/0004-typed-core.md) can
+position of `return`. The [typed Core](../adrs/0004-typed-core.md) can
 use the returned expression directly as the body after the bindings.
 
 Direct calls and immutable locals suffice for the first helper functions.
@@ -87,7 +87,7 @@ checkable. Should a local binding also be allowed to hide a module name?
 
 ## Implementation
 
-- [ ] Link updated specification
-- [ ] Add positive and negative conformance cases
+- [x] [Specify functions and bindings](../spec/initial.md#functions-and-bindings)
+- [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#functions-and-bindings)
 - [ ] Implement and test affected stages
 - [ ] Update examples and documentation

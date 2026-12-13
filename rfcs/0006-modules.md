@@ -1,6 +1,6 @@
 # RFC 0006 — File modules and explicit imports
 
-Status — Draft
+Status — Accepted
 
 ## Motivation and examples
 
@@ -70,7 +70,7 @@ still needs a convention for selecting the source root.
 
 ## Implementation
 
-- [ ] Link updated specification
-- [ ] Add positive and negative conformance cases
+- [x] [Specify modules and imports](../spec/initial.md#modules-and-imports)
+- [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#modules-and-imports)
 - [ ] Implement and test affected stages
 - [ ] Update examples and documentation

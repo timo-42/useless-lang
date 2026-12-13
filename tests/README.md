@@ -8,4 +8,5 @@ the same programs.
 - `run-pass/` checks execution results for complete programs.
 - `regression/` preserves reproductions of fixed bugs.
 
-The fixture format and test runner are undecided.
+The [initial conformance cases](conformance/initial.md) specify inputs and
+expected outcomes. The machine-readable fixture format and runner remain open.

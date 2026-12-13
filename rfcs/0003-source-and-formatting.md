@@ -1,6 +1,6 @@
 # RFC 0003 — Source text and formatting
 
-Status — Draft
+Status — Accepted
 
 ## Motivation and examples
 
@@ -36,7 +36,7 @@ function main() -> Exit {
 Reject the binding at `case` because a keyword cannot name a value.
 
 Use a fixed grammar. A parser can recognize a file without reading imports.
-The following grammar collects the proposed forms from
+The following grammar collects the forms from
 [functions](0004-functions.md), [closed types](0005-closed-types.md) and
 [modules](0006-modules.md). Brackets mean optional and braces mean repetition.
 
@@ -75,13 +75,13 @@ separately from compilation as required by [ADR 0003](../adrs/0003-language-desi
 
 ## Alternatives and open questions
 
-A naming convention could distinguish types by capitalization. The proposed
+A naming convention could distinguish types by capitalization. The
 grammar already distinguishes constructor calls by `::`. Line wrapping and
 placement of comments between tokens still need fixtures.
 
 ## Implementation
 
-- [ ] Link updated specification
-- [ ] Add positive and negative conformance cases
+- [x] [Specify source and formatting](../spec/initial.md#source-and-formatting)
+- [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#source-and-formatting)
 - [ ] Implement and test affected stages
 - [ ] Update examples and documentation

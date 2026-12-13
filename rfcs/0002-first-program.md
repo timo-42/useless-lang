@@ -1,6 +1,6 @@
 # RFC 0002 — First executable program
 
-Status — Draft
+Status — Accepted
 
 ## Motivation and examples
 
@@ -60,7 +60,7 @@ build selects an entry file belongs to the toolchain.
 
 ## Implementation
 
-- [ ] Link updated specification
-- [ ] Add positive and negative conformance cases
+- [x] [Specify entry point](../spec/initial.md#entry-point)
+- [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#entry-point)
 - [ ] Implement and test affected stages
 - [ ] Update examples and documentation

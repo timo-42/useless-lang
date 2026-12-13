@@ -4,7 +4,7 @@ Status — Idea
 
 What can a portable C bridge test before native code generation?
 
-A bridge from the [Core experiment](core-experiment.md) to C11 could test native execution on macOS ARM64 and Linux AMD64 with an existing host compiler. The data entry point deliberately differs from the [first program draft](../../rfcs/0002-first-program.md).
+A bridge from the [Core experiment](core-experiment.md) to C11 could test native execution on macOS ARM64 and Linux AMD64 with an existing host compiler. The data entry point deliberately differs from the [first program](../../rfcs/0002-first-program.md).
 
 ## Accepted Core profile
 
