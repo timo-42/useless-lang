@@ -1,0 +1,11 @@
+["Program", "main", [], [
+  ["Function", "reorder::left", [], "Exit", ["Construct", "Exit::Success", []]],
+  ["Function", "reorder::right", [], "Exit", ["Construct", "Exit::Failure", []]],
+  ["Function", "reorder::eager", [["Parameter", "a", "Exit"], ["Parameter", "b", "Exit"]], "Exit",
+    ["Let", "initial", ["Variable", "b"], ["Variable", "a"]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "result", ["Call", "reorder::eager", [
+      ["Call", "reorder::left", []], ["Call", "reorder::right", []]
+    ]],
+      ["Let", "initial$1", ["Call", "reorder::right", []], ["Call", "reorder::left", []]]]]
+]]

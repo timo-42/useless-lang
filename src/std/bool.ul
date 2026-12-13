@@ -32,3 +32,19 @@ public function not_equal(left: Bool, right: Bool) -> Bool {
 public function xor(left: Bool, right: Bool) -> Bool {
     return not_equal(left, right)
 }
+
+public infix transform and(left: Bool, right: Bool) -> Bool {
+    return if left {
+        right
+    } else {
+        Bool::False()
+    }
+}
+
+public infix transform or(left: Bool, right: Bool) -> Bool {
+    return if left {
+        Bool::True()
+    } else {
+        right
+    }
+}

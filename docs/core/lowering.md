@@ -36,7 +36,7 @@ use these same rules. Lower `if` to one `Match` with the condition as
 subject and branches for `std::bool::Bool::True` and
 `std::bool::Bool::False` in that order.
 An `else if` places the next match inside the false branch. Compare the
-[conditional](../../tests/frontend/conditionals/enabled.ul) and the
+[conditional](../../tests/frontend/examples/conditional.ul) and the
 [explicit match](../../tests/frontend/conditionals/explicit_match.ul)
 against their [shared tree](../../tests/backend/conditionals/enabled.core).
 
@@ -55,3 +55,17 @@ outer let's body.
 ["Let", "a", ["Construct", "Exit::Success", []],
   ["Let", "b", ["Variable", "a"], ["Variable", "b"]]]
 ```
+
+## Expression transforms
+
+Check the [template](../../spec/initial.md#expression-transforms) and its
+arguments before lowering. Omit transform declarations from Core. Lower
+the body at the invocation, visiting each substituted argument in the
+caller’s environment. Ordinary calls inside the body retain their resolved
+function identity. Follow the [binder naming rules](representation.md#fixture-identities)
+for introduced names.
+
+The standard [infix example](../../tests/frontend/examples/transforms.ul)
+and [explicit calls](../../tests/frontend/transforms/explicit.ul) use the
+same substitution. In the [resulting tree](../../tests/backend/transforms/precedence.core),
+the inner match appears only in the false branch of the outer disjunction.

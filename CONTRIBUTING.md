@@ -63,3 +63,31 @@ When adding a document or changing its status, title or relationships, update
 the [ideas index](ideas/index.md), [RFC index](rfcs/index.md), [ADR index](adrs/index.md) or
 [specification index](spec/index.md) in the same PR as applicable. Include
 searchable topic names and link related entries across indexes. Keep numbered records in numerical order.
+
+## Add a runnable example
+
+Add a shared fixture under [tests/frontend/examples/](tests/frontend/examples/)
+and follow the [example test guide](tests/README.md#test-every-example).
+Link the program from the [examples guide](tests/frontend/examples/README.md).
+
+## Build the documentation
+
+From the repository root, use Python 3.11 or later to create an environment
+outside the checkout and run the same strict Zensical build as CI.
+
+```sh
+env_dir=$(mktemp -d)
+python3 -m venv "$env_dir"
+"$env_dir/bin/python" -m pip install -r tools/docs-requirements.txt
+"$env_dir/bin/python" tools/build_docs.py
+```
+
+The generated site starts at `site/index.html`. Edit the original Markdown
+and [navigation](zensical.toml). The builder converts links to documentation
+and example pages and points other repository links to GitHub.
+
+The [documentation workflow](.github/workflows/documentation.yml) builds
+after the compiler tests. Pull requests verify the build. Pushes to
+`main` publish the artifact to [GitHub Pages](https://timo-42.github.io/useless-lang/).
+Set the repository's Pages source to GitHub Actions when provisioning a
+new deployment.

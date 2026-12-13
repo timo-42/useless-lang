@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#expression-transforms",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "argument_count",
+      "at": "first"
+    }
+  ]
+}

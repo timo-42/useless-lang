@@ -23,7 +23,7 @@ NUL and a bare carriage return at their first offending byte.
 
 Identifiers start with an ASCII letter and continue with ASCII letters,
 digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
-`type`, `match`, `case`, `import`, `public`, `if` and `else`.
+`type`, `match`, `case`, `import`, `public`, `if`, `else`, `transform`, `infix`, `and` and `or`.
 Match whole words so that `match_result` and `if_enabled` remain identifiers.
 
 ```text
@@ -38,14 +38,18 @@ Reject the binding at `case` because a keyword cannot name a value.
 Use a fixed grammar. A parser can recognize a file without reading imports.
 The following grammar collects the forms from
 [functions](0004-functions.md), [closed types](0005-closed-types.md),
-[modules](0006-modules.md) and [Conditional expressions](0008-conditionals.md).
+[modules](0006-modules.md), [conditional expressions](0008-conditionals.md)
+and [transforms](0009-transforms.md).
 A name is a non-keyword identifier. Brackets mean optional and braces mean repetition.
 
 ```text
-file        = { import } { [ "public" ] ( function | type ) }
-import      = "import" name { "::" name } "::" "{" names "}"
+file        = { import } { [ "public" ] ( function | transform | type ) }
+import      = "import" name { "::" name } "::" "{" export { "," export } "}"
+export      = name | "and" | "or"
 names       = name { "," name }
-function    = "function" name "(" [ parameters ] ")" "->" name body
+function    = "function" name signature body
+transform   = ( "transform" name | "infix" "transform" export ) signature body
+signature   = "(" [ parameters ] ")" "->" name
 parameters  = parameter { "," parameter }
 parameter   = name ":" name
 type        = "type" name "{" constructor { constructor } "}"
@@ -53,7 +57,10 @@ constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
-expression  = name | name arguments | variant arguments | match | conditional
+expression  = conjunction { "or" conjunction }
+conjunction = primary { "and" primary }
+primary     = name | name arguments | variant arguments | match | conditional
+            | "transform" export arguments | "(" expression ")"
 conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name

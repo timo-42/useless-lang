@@ -1,0 +1,7 @@
+transform loop(value: Exit) -> Exit {
+    return transform loop(value)
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

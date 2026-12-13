@@ -1,0 +1,8 @@
+transform select(value: Exit) -> Exit {
+    return value
+}
+
+function main() -> Exit {
+    // A type name cannot be passed as a compile-time value.
+    return transform select(Exit)
+}

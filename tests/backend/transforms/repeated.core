@@ -1,0 +1,5 @@
+["Program", "main", [], [
+  ["Function", "repeated::check", [], "Exit", ["Construct", "Exit::Success", []]],
+  ["Function", "main", [], "Exit",
+    ["Let", "initial$1", ["Call", "repeated::check", []], ["Call", "repeated::check", []]]]
+]]

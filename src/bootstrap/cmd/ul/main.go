@@ -12,15 +12,21 @@ import (
 	"github.com/timo-42/useless-lang/src/bootstrap/internal/frontend"
 )
 
-const usage = "usage: ul compiler --target wasm|linux-amd64 [--diagnostics text|jsonl] INPUT -o OUTPUT"
+const usage = "usage: ul compiler --target wasm|linux-amd64 [--diagnostics text|jsonl] INPUT -o OUTPUT\n       ul expand INPUT"
 
 func main() { os.Exit(run(os.Args[1:], os.Stderr)) }
 
-type options struct{ input, output, target, diagnostics string }
+type options struct {
+	input, output, target, diagnostics string
+	expand                             bool
+}
 
 // Accept flags on either side of the source file.
 func parseArgs(args []string) (options, bool) {
 	var o options
+	if len(args) == 2 && args[0] == "expand" && args[1] != "" && !strings.HasPrefix(args[1], "-") {
+		return options{input: args[1], expand: true}, true
+	}
 	if len(args) == 0 || args[0] != "compiler" {
 		return o, false
 	}
@@ -83,6 +89,13 @@ func run(args []string, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "%s: %s [%s]: %s\n", location, d.Severity, d.Code, d.Message)
 		}
 		return 1
+	}
+	if o.expand {
+		if err := printExpansion(os.Stdout, program); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 2
+		}
+		return 0
 	}
 	artifact, err := backend.Emit(o.target, program)
 	if err != nil {

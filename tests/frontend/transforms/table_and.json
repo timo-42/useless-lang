@@ -1,0 +1,5 @@
+{
+  "spec": "spec/initial.md#short-circuit-boolean-expressions",
+  "compile": true,
+  "core": "../../backend/transforms/table_and.core"
+}

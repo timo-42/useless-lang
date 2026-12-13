@@ -1,0 +1,16 @@
+transform double(value: Exit) -> Exit {
+    let saved = value
+    return value
+}
+
+transform sixteen(value: Exit) -> Exit {
+    return transform double(transform double(transform double(transform double(value))))
+}
+
+transform repeat(value: Exit) -> Exit {
+    return transform sixteen(transform sixteen(transform sixteen(transform sixteen(value))))
+}
+
+function main() -> Exit {
+    return transform repeat(Exit::Success())
+}

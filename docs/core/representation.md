@@ -80,3 +80,11 @@ Visit imports depth first in source order. Emit each module once, after
 its dependencies. Preserve declaration order within the type and function
 lists and source order within each declaration. See the
 [public type fixture](../../tests/backend/modules/public-type.core).
+
+For transforms, number expansions from 1 within each emitted function,
+in source evaluation order before optimization. Assign a number when
+entering a template, then visit its initializers, result and all branches
+in source order. Visit arguments only at substitution sites. Append
+`$N` to each local and pattern binder introduced by expansion N and its
+references. Keep the original identities of substituted expressions.
+See the [hygiene fixture](../../tests/backend/transforms/hygiene.core).

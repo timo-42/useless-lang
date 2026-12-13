@@ -1,0 +1,14 @@
+type Bool {
+    False()
+    True()
+}
+
+function main() -> Exit {
+    let left = Bool::True()
+    let right = Bool::False()
+    return if left or right {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

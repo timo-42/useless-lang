@@ -36,3 +36,11 @@ jobs:
         run: |
           test "$(go env GOOS)/$(go env GOARCH)" = linux/amd64
           go test -count=1 -v ./...
+
+  documentation:
+    needs: linux-amd64
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/documentation.yml

@@ -1,0 +1,5 @@
+import std::fake::{custom}
+
+function main() -> Exit {
+    return Exit::Success()
+}

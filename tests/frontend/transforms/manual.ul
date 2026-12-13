@@ -1,0 +1,18 @@
+import std::bool::{Bool}
+
+function main() -> Exit {
+    let enabled = Bool::True()
+    let ready = Bool::False()
+    let override = Bool::True()
+    return if (if override {
+        Bool::True()
+    } else if enabled {
+        ready
+    } else {
+        Bool::False()
+    }) {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

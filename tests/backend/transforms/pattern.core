@@ -1,0 +1,13 @@
+["Program", "main", [
+  ["Type", "pattern::Box", [
+    ["Constructor", "pattern::Box::Box", [["Field", "value", "Exit"]]]
+  ]]
+], [
+  ["Function", "main", [], "Exit",
+    ["Let", "value", ["Construct", "Exit::Success", []],
+      ["Let", "saved", ["Construct", "pattern::Box::Box", [["Construct", "Exit::Failure", []]]],
+        ["Match", ["Variable", "saved"], [
+          ["Branch", "pattern::Box::Box", ["value$1"],
+            ["Let", "saved$1", ["Variable", "value$1"], ["Variable", "value"]]]
+        ]]]]]
+]]

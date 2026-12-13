@@ -1,0 +1,15 @@
+function private_result() -> Exit {
+    return Exit::Success()
+}
+
+public transform select(value: Exit) -> Exit {
+    let saved = private_result()
+    return match saved {
+        case Exit::Success() {
+            value
+        }
+        case Exit::Failure() {
+            Exit::Failure()
+        }
+    }
+}

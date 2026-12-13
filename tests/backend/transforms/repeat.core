@@ -1,0 +1,11 @@
+["Program", "main", [], [
+  ["Function", "repeat::check", [], "Exit", ["Construct", "Exit::Success", []]],
+  ["Function", "repeat::use_twice", [["Parameter", "value", "Exit"]], "Exit",
+    ["Let", "first", ["Variable", "value"], ["Variable", "value"]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "once", ["Call", "repeat::use_twice", [["Call", "repeat::check", []]]],
+      ["Let", "twice",
+        ["Let", "first$1", ["Call", "repeat::check", []], ["Call", "repeat::check", []]],
+        ["Let", "cached$2", ["Call", "repeat::check", []],
+          ["Let", "first$2", ["Variable", "cached$2"], ["Variable", "cached$2"]]]]]]
+]]

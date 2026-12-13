@@ -3,15 +3,20 @@ package frontend
 import "strings"
 
 type checker struct {
+	infix    map[string]*symbol
 	entry    *symbol
 	resolved map[*expression]*symbol
 }
 
 func (c *checker) check(modules []*module) *Diagnostic {
+	c.infix = make(map[string]*symbol)
 	for _, m := range modules {
 		for _, s := range m.locals {
 			if d := s.checkSignature(); d != nil {
 				return d
+			}
+			if s.infix {
+				c.infix[s.name.text] = s
 			}
 		}
 	}
@@ -137,6 +142,22 @@ func (c *checker) checkExpression(s *symbol, e *expression, locals map[string]*s
 		return kind, c.checkArguments(s, e, fields, locals)
 	default:
 		fn := m.scope[e.name.text]
+		if e.infix {
+			// A well-typed operand already depends on the standard Bool module.
+			fn = c.infix[e.name.text]
+			if fn == nil {
+				if _, d := c.checkExpression(s, e.args[0], locals); d != nil {
+					return nil, d
+				}
+				return nil, m.problem(e.args[0].name, "type_mismatch", "Boolean operator requires std::bool::Bool")
+			}
+		}
+		if e.transform && (locals[e.name.text] != nil || fn == nil || !fn.transform) {
+			return nil, m.problem(e.name, "unknown_transform", "unknown transform "+e.name.text)
+		}
+		if !e.transform && fn != nil && fn.transform {
+			return nil, m.problem(e.name, "transform_required", "use transform "+e.name.text+"(...)")
+		}
 		if locals[e.name.text] != nil || fn == nil || fn.function == nil {
 			return nil, m.problem(e.name, "unknown_function", "unknown function "+e.name.text)
 		}

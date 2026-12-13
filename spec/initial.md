@@ -35,17 +35,20 @@ NUL and a bare carriage return at their first offending byte.
 
 Identifiers start with an ASCII letter and continue with ASCII letters,
 digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
-`type`, `match`, `case`, `import`, `public`, `if` and `else`.
+`type`, `match`, `case`, `import`, `public`, `if`, `else`, `transform`, `infix`, `and` and `or`.
 Match whole words so that `match_result` and `if_enabled` remain identifiers.
 
 A name is a non-keyword identifier. Parse each file independently of its
 imports. Brackets indicate optional syntax and braces indicate repetition.
 
 ```text
-file        = { import } { [ "public" ] ( function | type ) }
-import      = "import" name { "::" name } "::" "{" names "}"
+file        = { import } { [ "public" ] ( function | transform | type ) }
+import      = "import" name { "::" name } "::" "{" export { "," export } "}"
+export      = name | "and" | "or"
 names       = name { "," name }
-function    = "function" name "(" [ parameters ] ")" "->" name body
+function    = "function" name signature body
+transform   = ( "transform" name | "infix" "transform" export ) signature body
+signature   = "(" [ parameters ] ")" "->" name
 parameters  = parameter { "," parameter }
 parameter   = name ":" name
 type        = "type" name "{" constructor { constructor } "}"
@@ -53,7 +56,10 @@ constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
-expression  = name | name arguments | variant arguments | match | conditional
+expression  = conjunction { "or" conjunction }
+conjunction = primary { "and" primary }
+primary     = name | name arguments | variant arguments | match | conditional
+            | "transform" export arguments | "(" expression ")"
 conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name
@@ -180,3 +186,42 @@ Check both branches using the [match block rules](#closed-types-and-matching).
 Each block has its own local bindings and ends in a value expression.
 Both results must have the same type. Report a mismatch at the alternative
 result. A branch cannot contain a `return`.
+
+## Expression transforms
+
+[RFC 0009](../rfcs/0009-transforms.md) · [Conformance cases](../tests/conformance/initial.md#expression-transforms)
+
+Declare a typed expression template with `transform` in place of
+`function`. Apply the same signature, visibility, body, binding and
+cycle checks as for functions. Only a function can be the entry point.
+Import public transforms explicitly from other files. Invoke a transform
+with `transform name(arguments)`. Reject ordinary calls to transforms
+and marked calls to functions at the called name.
+
+Check every argument against its parameter type, including unused
+arguments. Check the template body in its defining module. At each use
+of a parameter, substitute the caller's expression with its original
+bindings. A skipped use evaluates nothing. Two uses evaluate twice.
+A template can bind an argument with `let` to evaluate it once.
+Locals and pattern variables introduced by the template are fresh at
+each invocation. They cannot capture names in an argument.
+
+Reject expansion cycles. The bootstrap limits expansion to 256 active
+invocations and 65,536 expression visits during substitution per function.
+Report `expansion_limit` at the outer invocation when a limit is exceeded.
+
+## Short-circuit Boolean expressions
+
+[RFC 0009](../rfcs/0009-transforms.md) · [Conformance cases](../tests/conformance/initial.md#short-circuit-boolean-expressions)
+
+Only the bundled `std::bool` module may declare `public infix transform`,
+and only for `and` and `or`. Infix syntax selects those declarations
+directly. The explicit forms `transform and(a, b)` and `transform or(a, b)`
+require the corresponding imports outside the module.
+
+Both operands and the result have the standard [Boolean type](#booleans).
+Check both operands. Evaluate the left operand once. For `and`, evaluate
+and return the right operand only when the left is `Bool::True()`.
+For `or`, do so only when the left is `Bool::False()`. Otherwise the result
+equals the left operand. Both operators associate to the left. `and` binds
+more tightly than `or`. Parentheses can group any expression.

@@ -1,0 +1,18 @@
+["Program", "main", [], [
+  ["Function", "skip::recover", [], "Exit", ["Construct", "Exit::Failure", []]],
+  ["Function", "skip::eager", [
+    ["Parameter", "result", "Exit"], ["Parameter", "fallback", "Exit"]
+  ], "Exit",
+    ["Match", ["Variable", "result"], [
+      ["Branch", "Exit::Success", [], ["Construct", "Exit::Success", []]],
+      ["Branch", "Exit::Failure", [], ["Variable", "fallback"]]
+    ]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "result", ["Call", "skip::eager", [
+      ["Construct", "Exit::Success", []], ["Call", "skip::recover", []]
+    ]],
+      ["Match", ["Variable", "result"], [
+        ["Branch", "Exit::Success", [], ["Construct", "Exit::Success", []]],
+        ["Branch", "Exit::Failure", [], ["Call", "skip::recover", []]]
+      ]]]]
+]]

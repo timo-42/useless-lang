@@ -1,0 +1,16 @@
+import std::bool::{Bool}
+
+transform unless(condition: Bool, fallback: Exit) -> Exit {
+    return if condition {
+        Exit::Success()
+    } else {
+        fallback
+    }
+}
+
+function main() -> Exit {
+    let enabled = Bool::True()
+    let ready = Bool::False()
+    let override = Bool::True()
+    return transform unless(override or enabled and ready, Exit::Failure())
+}

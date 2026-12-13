@@ -27,6 +27,7 @@ without numbering it. Link a later RFC or ADR back to the research.
 | [Floating point and bounded values](language/floating-point.md)  | How do precision, rounding and range checks interact?                     |
 | [Constructors and standard data types](language/data-types.md)   | Can records, booleans, tuples and optional values share a representation? |
 | [Generics and compilation cost](language/generics.md)            | Can a generic body be checked once and specialized selectively?           |
+| [Compile-time selection](language/comptime.md)                   | Can generic transforms select implementations and storage layouts?        |
 | [Functions, patterns and control flow](language/functions.md)    | How do closures, partial calls, recursion and loops fit together?         |
 | [Recoverable errors and cleanup](language/error-handling.md)     | Which exits should run deferred actions?                                  |
 | [Interfaces and type witnesses](language/interfaces.md)          | Who may supply an implementation for a type?                              |

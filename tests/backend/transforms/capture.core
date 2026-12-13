@@ -1,0 +1,9 @@
+["Program", "main", [], [
+  ["Function", "capture::keep", [["Parameter", "value", "Exit"]], "Exit",
+    ["Let", "saved", ["Construct", "Exit::Failure", []], ["Variable", "value"]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "saved", ["Construct", "Exit::Success", []],
+      ["Let", "result", ["Call", "capture::keep", [["Variable", "saved"]]],
+        ["Let", "saved$1", ["Construct", "Exit::Failure", []],
+          ["Let", "saved$2", ["Construct", "Exit::Failure", []], ["Variable", "saved"]]]]]]
+]]

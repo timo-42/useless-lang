@@ -2,6 +2,10 @@
 
 Status — Idea
 
+[RFC 0009](../../rfcs/0009-transforms.md) adopts explicit expression
+transforms and two fixed standard infix operators. The broader alternatives
+below remain exploratory.
+
 Can expansion stay predictable and preserve source locations?
 
 The [grammar](../../rfcs/0003-source-and-formatting.md) allows parsing

@@ -1,0 +1,9 @@
+{
+  "spec": "spec/initial.md#expression-transforms",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "missing_entry"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+["Program", "main", [], [
+  ["Function", "choose::private_result", [], "Exit", ["Construct", "Exit::Success", []]],
+  ["Function", "main::private_result", [], "Exit", ["Construct", "Exit::Failure", []]],
+  ["Function", "main", [], "Exit",
+    ["Let", "saved", ["Construct", "Exit::Success", []],
+      ["Let", "saved$1", ["Call", "choose::private_result", []],
+        ["Match", ["Variable", "saved$1"], [
+          ["Branch", "Exit::Success", [], ["Variable", "saved"]],
+          ["Branch", "Exit::Failure", [], ["Construct", "Exit::Failure", []]]
+        ]]]]]
+]]

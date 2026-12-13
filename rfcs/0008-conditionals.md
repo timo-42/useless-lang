@@ -6,7 +6,7 @@ Status — Implemented in [PR #13](https://github.com/timo-42/useless-lang/pull/
 
 A predicate has two possible results. An expression can name the action
 for each result without repeating both constructor names. This
-[program](../examples/conditional.ul) exits with status 0 and no output.
+[program](../tests/frontend/examples/conditional.ul) exits with status 0 and no output.
 
 ```text
 import std::bool::{Bool}
@@ -69,7 +69,7 @@ An ordinary function would evaluate both arguments under the
 Boolean values consistent with other closed types and avoids reserving
 two more names.
 The [design exploration](../ideas/language/data-types.md#conditionals)
-also discusses short-circuit operators, which remain separate work.
+also discusses the short-circuit operators added by [RFC 0009](0009-transforms.md).
 
 ## Implementation
 
