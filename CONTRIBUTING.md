@@ -72,8 +72,8 @@ Link the program from the [examples guide](examples/README.md).
 
 ## Build the documentation
 
-From the repository root, create a Python environment outside the checkout
-and build the HTML site with the same strict checks as CI.
+From the repository root, use Python 3.11 or later to create an environment
+outside the checkout and run the same strict Zensical build as CI.
 
 ```sh
 env_dir=$(mktemp -d)
@@ -83,7 +83,7 @@ python3 -m venv "$env_dir"
 ```
 
 The generated site starts at `site/index.html`. Edit the original Markdown
-and [navigation](mkdocs.yml). The builder converts links to documentation
+and [navigation](zensical.toml). The builder converts links to documentation
 and example pages and points other repository links to GitHub.
 
 The [documentation workflow](.github/workflows/documentation.yml) builds

@@ -1,16 +1,15 @@
-"""Stage the repository's Markdown and runnable examples for a strict MkDocs build."""
+"""Stage the repository's Markdown and runnable examples for a strict Zensical build."""
 
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / "mkdocs.yml"
+CONFIG = ROOT / "zensical.toml"
 
 
 def page_name(path: Path) -> Path:
@@ -77,22 +76,18 @@ def stage(directory: Path, repo: str) -> None:
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as tmp:
-        config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-        stage(Path(tmp) / "docs", config["repo_url"])
-        config_file = Path(tmp) / "mkdocs.yml"
-        config_file.write_text(yaml.safe_dump(config), encoding="utf-8")
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        work = Path(tmp)
+        config = CONFIG.read_text(encoding="utf-8")
+        stage(work / "docs", tomllib.loads(config)["project"]["repo_url"])
+        (work / CONFIG.name).write_text(config, encoding="utf-8")
         subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "mkdocs",
-                "build",
-                "--strict",
-                "-f",
-                str(config_file),
-                "-d",
-                str(ROOT / "site"),
-            ],
+            [sys.executable, "-m", "zensical", "build", "--strict"],
+            cwd=work,
             check=True,
         )
+        # Replace the previous output only after a successful clean build.
+        site = ROOT / "site"
+        if site.exists():
+            site.rename(work / "previous")
+        (work / "site").rename(site)

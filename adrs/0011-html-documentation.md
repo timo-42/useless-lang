@@ -1,4 +1,4 @@
-# ADR 0011 — Build HTML documentation with MkDocs and Material
+# ADR 0011 — Build HTML documentation with Zensical
 
 Status — Accepted
 
@@ -16,13 +16,15 @@ cross-references. Contributors need to keep reading those files on GitHub.
   specification and tested examples.
 - Publish Markdown directly with the default Pages build. This leaves
   navigation, search and link validation to additional tooling.
-- Stage the existing documents and example sources for a strict MkDocs
-  build with the Material theme.
+- Material for MkDocs built the site successfully, but its maintainers
+  [moved it into maintenance mode](https://squidfunk.github.io/mkdocs-material/contributing/).
+- Zensical provides search and navigation over the same Markdown and
+  supports a strict build with a native TOML configuration.
 
 ## Decision
 
-Use [MkDocs](https://www.mkdocs.org/) with [Material](https://squidfunk.github.io/mkdocs-material/).
-Keep navigation in [the site configuration](../mkdocs.yml) and pin the
+Use [Zensical](https://zensical.org/) to build the HTML site.
+Keep navigation in [the site configuration](../zensical.toml) and pin the
 build tools in [the documentation requirements](../tools/docs-requirements.txt).
 The [builder](../tools/build_docs.py) stages Markdown, renders runnable
 sources as code and links implementation files back to GitHub. Keep

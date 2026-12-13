@@ -1,0 +1,42 @@
+[project]
+site_name = "Useless Language"
+site_description = "Language specification, compiler guides and tested examples for Useless."
+site_url = "https://timo-42.github.io/useless-lang/"
+repo_url = "https://github.com/timo-42/useless-lang"
+edit_uri = ""
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    { "Bootstrap compiler" = "src/bootstrap/index.md" },
+    { "Examples" = "examples/index.md" },
+    { "Functions and transforms" = "examples/transforms/index.md" },
+  ] },
+  { "Language" = [
+    { "Specification" = "spec/index.md" },
+    { "Language rules" = "spec/initial.md" },
+    { "RFCs" = "rfcs/index.md" },
+  ] },
+  { "Compiler" = [
+    { "Typed Core" = "docs/core/index.md" },
+    { "Representation" = "docs/core/representation.md" },
+    { "Semantics" = "docs/core/semantics.md" },
+    { "Lowering" = "docs/core/lowering.md" },
+    { "Validation" = "docs/core/validation.md" },
+    { "Worked examples" = "docs/core/examples.md" },
+    { "Tests" = "tests/index.md" },
+    { "Conformance" = "tests/conformance/initial.md" },
+  ] },
+  { "Design" = [
+    { "Decisions" = "adrs/index.md" },
+    { "Ideas" = "ideas/index.md" },
+    { "Roadmap" = "ROADMAP.md" },
+  ] },
+  { "Contributing" = "CONTRIBUTING.md" },
+]
+
+[project.theme]
+features = ["navigation.tabs", "navigation.top", "content.code.copy"]
+
+[project.theme.palette]
+primary = "indigo"
+accent = "deep purple"
