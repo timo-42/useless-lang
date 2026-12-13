@@ -1,0 +1,6 @@
+{"case":"success","name":"main","parameters":[],"result":"Exit","construct":"Exit::Success","valid":true}
+{"case":"failure","name":"main","parameters":[],"result":"Exit","construct":"Exit::Failure","valid":true}
+{"case":"wrong-name","name":"start","parameters":[],"result":"Exit","construct":"Exit::Success","valid":false}
+{"case":"unexpected-parameter","name":"main","parameters":["Exit"],"result":"Exit","construct":"Exit::Success","valid":false}
+{"case":"unknown-result","name":"main","parameters":[],"result":"unknown","construct":"Exit::Success","valid":false}
+{"case":"unknown-constructor","name":"main","parameters":[],"result":"Exit","construct":"unknown","valid":false}

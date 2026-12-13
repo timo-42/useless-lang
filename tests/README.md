@@ -1,7 +1,9 @@
 # Compiler tests
 
-Run the same programs and expectations against each compiler. Keep tests
-of compiler internals beside the implementation.
+Run the same programs and expectations against each compiler. The
+[Core validation cases](ir/README.md) run separately through each
+compiler's own test adapter. Keep implementation-specific tests beside
+the implementation.
 
 ## Run the suite
 
