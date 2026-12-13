@@ -1,6 +1,6 @@
 # ADR 0009 — Share typed Core fixtures across compiler stages
 
-Status — Proposed
+Status — Accepted
 
 Date — 2026-12-13
 
@@ -22,9 +22,24 @@ bootstrap and the self-hosted compiler need tests at this boundary.
 
 ## Decision
 
+Tests for language features, standard library behavior, diagnostics, Core
+validation and code generation must be implementation-independent.
+This includes regression tests. A second compiler must be able to run the
+same cases with its own adapter, without translating test programs or
+recreating expected results from the bootstrap compiler.
+
+Store each input and its expected result in the [shared suites](../tests/README.md).
+Keep case selection, input variants and expected outcomes out of compiler
+code. For example, when a Boolean flag changes a program's exit status,
+check in both source variants and their corresponding Core and runtime
+expectations. A test that edits one program in Go and checks both exit
+statuses would leave the expected lowering unspecified.
+
 Use a validated typed IR in both compilers. Share the five Core forms and
-validation rules from [ADR 0004](0004-typed-core.md). Keep storage, lowering,
-transformations and diagnostics private to each implementation.
+validation rules from [ADR 0004](0004-typed-core.md). Each compiler can choose
+its internal storage, lowering algorithms and transformations. Compare
+[diagnostic codes and locations](0005-diagnostics.md) independently of
+message wording.
 
 Use one [JSON S-expression](../docs/core/representation.md) per `.core`
 file. Store expectations in matching `.json` files. Use symbolic identities
@@ -44,6 +59,16 @@ Use two kinds of shared compiler fixture.
   [rejection before emission](../tests/backend/invalid/README.md).
   Malformed fixture syntax always fails the test.
 
+A valid source case exercises both stages. The backend reads the checked-in
+Core fixture directly, so a frontend bug cannot change the backend input.
+Derive expectations from the specification and Core rules. Review generated
+fixtures independently of the compiler that produced them.
+
+Compiler-specific tests may cover implementation details such as an
+adapter's handling of malformed fixture data or the Go cross-build.
+They supplement shared fixtures. If a behavior cannot be expressed in the
+current format, document the gap and extend the shared suite for it.
+
 ## Consequences
 
 The [bootstrap adapter](../src/bootstrap/integration/core_test.go) checks
@@ -51,12 +76,13 @@ the same Core trees at both boundaries. The self-hosted compiler will need
 its own adapter. Use the [fixture identity and ordering conventions](../docs/core/representation.md#fixture-identities)
 so the two implementations can compare trees.
 
-The CLI conformance runner composes these pairs. It follows each source
-case's Core reference to obtain the executable's expected behavior.
+The CLI conformance runner adds an end-to-end check to the two stage tests.
+It follows each source case's Core reference to obtain the executable's expected behavior.
 The fixture notation stays private to compiler development.
 
 ## References
 
+- [Go bootstrap and shared tests](0007-go-bootstrap.md#consequences)
 - [Entry point](../spec/initial.md#entry-point)
 - [Compiler tests](../tests/README.md)
 - [Self-hosting roadmap](../ROADMAP.md#3-work-toward-self-hosting)

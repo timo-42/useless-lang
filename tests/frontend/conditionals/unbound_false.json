@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#conditional-expressions",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "unknown_name",
+      "at": "false"
+    }
+  ]
+}

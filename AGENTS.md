@@ -13,6 +13,14 @@ and follow their cross-references before proposing or implementing a change.
 | Where does this fit in the bootstrap plan? | [Roadmap](ROADMAP.md)                                   |
 | How should this change be verified?        | [Test guide](tests/README.md)                           |
 
+## Testing compiler changes
+
+Follow [ADR 0009](adrs/0009-shared-core-tests.md) and the [test guide](tests/README.md#choose-the-test-suite).
+Write implementation-independent fixtures for features and regressions.
+For valid programs, test source → Core and Core → binary independently.
+Keep inputs, variants and expectations in `tests/`. Reserve compiler-specific
+tests for implementation details such as the fixture adapter itself.
+
 ## Using the records
 
 - Ideas are exploratory. Use them for context, never as accepted rules.

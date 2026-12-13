@@ -1,0 +1,10 @@
+import std::bool::{Bool}
+
+function main() -> Exit {
+    let enabled = Bool::True()
+    return if enabled {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

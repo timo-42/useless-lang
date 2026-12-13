@@ -89,6 +89,25 @@ node tools/run-wasm.mjs "$out/variables.wasm"
 echo "$?"
 ```
 
+## Use conditional expressions
+
+The [conditional example](../../examples/conditional.ul) imports `Bool`
+from `std::bool` and constructs the condition with `Bool::True()`.
+Each branch ends in a value.
+Use the result in a binding, as an argument or after `return`.
+
+```text
+let enabled = Bool::True()
+return if enabled {
+    Exit::Success()
+} else {
+    Exit::Failure()
+}
+```
+
+The example exits with status 0. Changing `Bool::True()` to
+`Bool::False()` selects the alternative and gives status 1. An `else if` chain needs a final `else`.
+
 ## Diagnostics
 
 The compiler exits with 0 on success, 1 for invalid source and 2 for usage,

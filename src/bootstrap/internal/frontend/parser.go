@@ -92,7 +92,7 @@ func (p *parser) name() token {
 
 func identifier(name string) bool {
 	switch name {
-	case "function", "let", "return", "type", "match", "case", "import", "public":
+	case "function", "let", "return", "type", "match", "case", "import", "public", "if", "else":
 		return false
 	}
 	if len(name) == 0 || !letter(name[0]) {
@@ -183,13 +183,32 @@ func (p *parser) block(returnRequired bool) block {
 	if returnRequired && p.err == nil && !p.accept("return") {
 		p.err = p.peek().problem("parse", "missing_return", "insert return before the result expression")
 	}
+	if !returnRequired && p.err == nil && p.peek().text == "return" {
+		p.err = p.peek().problem("parse", "branch_return", "end the branch with a value without return")
+	}
 	b.result = p.expression()
 	p.expect("}")
 	return b
 }
 
 func (p *parser) expression() *expression {
-	if start := p.peek(); p.accept("match") {
+	start := p.peek()
+	if p.accept("if") {
+		condition := p.expression()
+		yes := p.block(false)
+		p.expect("else")
+		var no block
+		if p.peek().text == "if" {
+			no.result = p.expression()
+		} else {
+			no = p.block(false)
+		}
+		return &expression{name: start, subject: condition, branches: []branch{
+			{constructor: token{text: "True", span: start.span}, body: yes},
+			{constructor: token{text: "False", span: start.span}, body: no},
+		}}
+	}
+	if p.accept("match") {
 		e := &expression{name: start, subject: p.expression()}
 		p.expect("{")
 		for {

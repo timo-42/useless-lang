@@ -1,0 +1,4 @@
+function main() -> Exit {
+    let if = Exit::Success()
+    return Exit::Success()
+}

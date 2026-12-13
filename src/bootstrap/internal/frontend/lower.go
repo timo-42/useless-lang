@@ -54,7 +54,7 @@ func (c *checker) lowerExpr(m *module, e *expression) core.Expr {
 	if e.subject != nil {
 		match := core.Match{Subject: c.lowerExpr(m, e.subject)}
 		for _, b := range e.branches {
-			branch := core.Branch{Constructor: c.id(m.scope[b.owner.text]) + "::" + b.constructor.text, Body: c.lowerBlock(m, b.body)}
+			branch := core.Branch{Constructor: c.id(c.resolved[e]) + "::" + b.constructor.text, Body: c.lowerBlock(m, b.body)}
 			for _, name := range b.names {
 				branch.Names = append(branch.Names, name.text)
 			}

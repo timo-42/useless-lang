@@ -1,0 +1,43 @@
+["Program", "main", [
+  ["Type", "std::bool::Bool", [
+    ["Constructor", "std::bool::Bool::False", []],
+    ["Constructor", "std::bool::Bool::True", []]
+  ]]
+], [
+  ["Function", "std::bool::not", [["Parameter", "value", "std::bool::Bool"]], "std::bool::Bool",
+    ["Match", ["Variable", "value"], [
+      ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::True", []]],
+      ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::False", []]]
+    ]]],
+  ["Function", "std::bool::equal", [
+    ["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]
+  ], "std::bool::Bool",
+    ["Match", ["Variable", "left"], [
+      ["Branch", "std::bool::Bool::False", [], ["Call", "std::bool::not", [["Variable", "right"]]]],
+      ["Branch", "std::bool::Bool::True", [], ["Variable", "right"]]
+    ]]],
+  ["Function", "std::bool::not_equal", [
+    ["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]
+  ], "std::bool::Bool",
+    ["Call", "std::bool::not", [
+      ["Call", "std::bool::equal", [["Variable", "left"], ["Variable", "right"]]]
+    ]]],
+  ["Function", "std::bool::xor", [
+    ["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]
+  ], "std::bool::Bool",
+    ["Call", "std::bool::not_equal", [["Variable", "left"], ["Variable", "right"]]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "if_enabled", ["Construct", "std::bool::Bool::True", []],
+      ["Let", "true", ["Construct", "std::bool::Bool::True", []],
+        ["Let", "false", ["Construct", "std::bool::Bool::False", []],
+          ["Let", "else_value", ["Call", "std::bool::not", [
+            ["Match", ["Variable", "if_enabled"], [
+              ["Branch", "std::bool::Bool::True", [], ["Variable", "false"]],
+              ["Branch", "std::bool::Bool::False", [], ["Variable", "true"]]
+            ]]
+          ]],
+            ["Match", ["Variable", "else_value"], [
+              ["Branch", "std::bool::Bool::True", [], ["Construct", "Exit::Success", []]],
+              ["Branch", "std::bool::Bool::False", [], ["Construct", "Exit::Failure", []]]
+            ]]]]]]]
+]]

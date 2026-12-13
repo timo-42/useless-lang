@@ -31,6 +31,15 @@ translation preserves the five forms of [ADR 0004](../../adrs/0004-typed-core.md
 6. [Validate](validation.md) the resulting program before either backend
    consumes it.
 
+[Conditional expressions](../../spec/initial.md#conditional-expressions)
+use these same rules. Lower `if` to one `Match` with the condition as
+subject and branches for `std::bool::Bool::True` and
+`std::bool::Bool::False` in that order.
+An `else if` places the next match inside the false branch. Compare the
+[conditional](../../tests/frontend/conditionals/enabled.ul) and the
+[explicit match](../../tests/frontend/conditionals/explicit_match.ul)
+against their [shared tree](../../tests/backend/conditionals/enabled.core).
+
 For example, these statements inside a function bind `a` before `b`.
 
 ```text

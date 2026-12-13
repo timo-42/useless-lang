@@ -9,6 +9,21 @@ file gives the expected result for either input.
 | Frontend | [success.ul](frontend/success.ul)    | [success.json](frontend/success.json) points to the expected Core tree.            |
 | Backend  | [success.core](backend/success.core) | [success.json](backend/success.json) gives the process status and optional output. |
 
+## Choose the test suite
+
+Follow [ADR 0009](../adrs/0009-shared-core-tests.md) for new behavior and
+regressions. Keep inputs and expected results portable across compilers.
+
+| Behavior                                                | Shared fixtures                                                                                                                                                                    |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Valid source, including standard library calls          | Pair a [source case](frontend/bool/logic.case/main.json) with a complete [Core tree](backend/bool/logic.core) and [runtime expectation](backend/bool/logic.json). Run both stages. |
+| Invalid source                                          | Record [diagnostics](frontend/unknown.json) in the frontend suite.                                                                                                                 |
+| Core validation or emission without a source equivalent | Supply Core and a backend expectation, including [rejection cases](backend/invalid/README.md).                                                                                     |
+
+A compiler adapter reads fixtures, invokes its stages and compares results.
+Keep individual scenarios and assertions about program behavior in the
+fixtures. Run CLI conformance in addition to the stage tests.
+
 ## Run the stage tests
 
 Run the [bootstrap adapter](../src/bootstrap/integration/core_test.go)
