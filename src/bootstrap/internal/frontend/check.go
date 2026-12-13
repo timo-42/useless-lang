@@ -3,6 +3,7 @@ package frontend
 import "strings"
 
 type checker struct {
+	concrete concreteTypes
 	infix    map[string]*symbol
 	entry    *symbol
 	resolved map[*expression]*symbol
@@ -34,7 +35,7 @@ func (c *checker) check(modules []*module) *Diagnostic {
 				return d
 			}
 			if kind != s.result {
-				return m.problem(s.function.body.result.name, "type_mismatch", "return expression must have type "+s.result.name.text)
+				return m.problem(s.function.body.result.name, "type_mismatch", "return expression must have type "+s.result.typeName())
 			}
 		}
 	}
@@ -50,17 +51,6 @@ func (c *checker) check(modules []*module) *Diagnostic {
 	return nil
 }
 
-func (s *symbol) resolveType(name token) (*symbol, *Diagnostic) {
-	kind := s.module.scope[name.text]
-	if kind == nil || kind.function != nil {
-		return nil, s.module.problem(name, "unknown_type", "unknown type "+name.text)
-	}
-	if s.public && !kind.public {
-		return nil, s.module.problem(name, "private_type", "public declaration refers to private type "+name.text)
-	}
-	return kind, nil
-}
-
 func (s *symbol) resolveParameters(params []parameter) ([]*symbol, *Diagnostic) {
 	kinds := make([]*symbol, 0, len(params))
 	names := make(map[string]bool)
@@ -69,7 +59,7 @@ func (s *symbol) resolveParameters(params []parameter) ([]*symbol, *Diagnostic) 
 			return nil, s.module.problem(p.name, "duplicate_name", "name already declared: "+p.name.text)
 		}
 		names[p.name.text] = true
-		kind, d := s.resolveType(p.kind)
+		kind, d := s.resolveType(p.kind, true)
 		if d != nil {
 			return nil, d
 		}
@@ -85,8 +75,15 @@ func (s *symbol) checkSignature() *Diagnostic {
 			return d
 		}
 		s.signature = params
-		s.result, d = s.resolveType(f.result)
+		s.result, d = s.resolveType(f.result, true)
 		return d
+	}
+	s.parameters = make(map[string]*symbol)
+	for _, p := range s.typeParams {
+		if s.parameters[p.text] != nil || s.module.scope[p.text] != nil {
+			return s.module.problem(p, "duplicate_name", "type parameter already declared: "+p.text)
+		}
+		s.parameters[p.text] = &symbol{declaration: declaration{name: p}, module: s.module}
 	}
 	s.constructors = make(map[string][]*symbol)
 	for _, variant := range s.variants {
@@ -98,9 +95,6 @@ func (s *symbol) checkSignature() *Diagnostic {
 			return d
 		}
 		s.constructors[variant.name.text] = fields
-		for i, field := range fields {
-			s.dependencies = append(s.dependencies, reference{variant.fields[i].kind, field})
-		}
 	}
 	return nil
 }
@@ -131,11 +125,12 @@ func (c *checker) checkExpression(s *symbol, e *expression, locals map[string]*s
 		}
 		return kind, nil
 	case e.constructor.text != "":
-		kind := m.scope[e.name.text]
-		if kind == nil || kind.function != nil {
-			return nil, m.problem(e.name, "unknown_type", "unknown type "+e.name.text)
+		kind, d := s.resolveType(typeRef{e.name, e.typeArgs}, false)
+		if d != nil {
+			return nil, d
 		}
-		fields, ok := kind.constructors[e.constructor.text]
+		c.resolved[e] = kind
+		fields, ok := kind.fields(e.constructor.text)
 		if !ok {
 			return nil, m.problem(e.constructor, "unknown_constructor", e.name.text+" has no constructor named "+e.constructor.text)
 		}
@@ -177,7 +172,7 @@ func (c *checker) checkArguments(s *symbol, e *expression, expected []*symbol, l
 			return d
 		}
 		if kind != expected[i] {
-			return s.module.problem(arg.name, "type_mismatch", "argument must have type "+expected[i].name.text)
+			return s.module.problem(arg.name, "type_mismatch", "argument must have type "+expected[i].typeName()+", got "+kind.typeName())
 		}
 	}
 	return nil
@@ -190,15 +185,15 @@ func (c *checker) checkMatch(s *symbol, e *expression, locals map[string]*symbol
 	}
 	m := s.module
 	conditional := e.name.text == "if"
-	if conditional && c.id(kind) != "std::bool::Bool" {
+	if conditional && (kind.origin != nil || c.id(kind) != "std::bool::Bool") {
 		return nil, m.problem(e.subject.name, "type_mismatch", "if condition must have type std::bool::Bool")
 	}
 	c.resolved[e] = kind
 	seen := make(map[string]bool)
 	var result *symbol
 	for _, b := range e.branches {
-		fields, exists := kind.constructors[b.constructor.text]
-		if !exists || (!conditional && m.scope[b.owner.text] != kind) {
+		fields, exists := kind.fields(b.constructor.text)
+		if !exists || (!conditional && m.scope[b.owner.text] != kind.base()) {
 			return nil, m.problem(b.constructor, "invalid_case", "case does not name a constructor of the matched type")
 		}
 		if seen[b.constructor.text] {
@@ -224,7 +219,7 @@ func (c *checker) checkMatch(s *symbol, e *expression, locals map[string]*symbol
 		}
 		result = branchResult
 	}
-	if len(seen) != len(kind.constructors) {
+	if len(seen) != len(kind.base().constructors) {
 		var missing []string
 		variants := kind.variants
 		if kind == exit {

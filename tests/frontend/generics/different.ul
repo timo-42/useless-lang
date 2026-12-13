@@ -1,0 +1,10 @@
+import std::option::{Option}
+
+function take(value: Option[Exit]) -> Exit {
+    return Exit::Success()
+}
+
+function main() -> Exit {
+    let other = Option[Option[Exit]]::None()
+    return take(other)
+}

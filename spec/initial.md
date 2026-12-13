@@ -48,17 +48,19 @@ export      = name | "and" | "or"
 names       = name { "," name }
 function    = "function" name signature body
 transform   = ( "transform" name | "infix" "transform" export ) signature body
-signature   = "(" [ parameters ] ")" "->" name
+signature   = "(" [ parameters ] ")" "->" typeRef
 parameters  = parameter { "," parameter }
-parameter   = name ":" name
-type        = "type" name "{" constructor { constructor } "}"
+parameter   = name ":" typeRef
+typeRef     = name [ typeArgs ]
+typeArgs    = "[" typeRef { "," typeRef } "]"
+type        = "type" name [ "[" names "]" ] "{" constructor { constructor } "}"
 constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
 expression  = conjunction { "or" conjunction }
 conjunction = primary { "and" primary }
-primary     = name | name arguments | variant arguments | match | conditional
+primary     = name | name arguments | typeRef "::" name arguments | match | conditional
             | "transform" export arguments | "(" expression ")"
 conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
@@ -124,12 +126,38 @@ Reject a bare final expression at its first token and suggest inserting
   same result type. Evaluate only the selected branch. Its final expression
   supplies the match value. Reject `return` inside a branch.
 
+## Generic data types
+
+[RFC 0010](../rfcs/0010-generic-data-types.md) · [Conformance cases](../tests/conformance/initial.md#generic-data-types)
+
+- A closed type may declare one or more type parameters, as in
+  `type Pair[A, B]`. Each name is unique, cannot hide a name in module
+  scope and is available only in the declaration's field types.
+  Check every declaration even if unused. Reject cycles through field
+  types, including dependencies inside type arguments.
+- Supply exactly one explicit type argument per parameter in declaration
+  order. Arguments may themselves be applied types. The declaration and
+  all ordered arguments determine identity, even for an unused parameter.
+  Check visibility through the entire argument list in public signatures.
+- In `Option[Exit]::Some(value)` substitute `Exit` for `T` in the field
+  types before checking the arguments. Require the type arguments even
+  for `Option[Exit]::None()`. Cases use `Option::Some(value)` and
+  `Option::None()`. The subject fixes the arguments and field bindings.
+  Apply the usual [exhaustiveness rules](#closed-types-and-matching).
+- Functions and transforms can use concrete applied types in signatures
+  and bodies. Only type declarations introduce type parameters.
+- The bundled [std::option](../src/std/option.ul) defines `Option[T]`
+  with `None()` and `Some(value: T)`. The bundled
+  [std::result](../src/std/result.ul) defines `Result[T, E]` with
+  `Ok(value: T)` and `Err(error: E)`. These modules take precedence over
+  local files just like [std::bool](#booleans).
+
 ## Modules and imports
 
 [RFC 0006](../rfcs/0006-modules.md) · [Conformance cases](../tests/conformance/initial.md#modules-and-imports)
 
 Each source file under one source root defines a module, subject to the
-[standard module rule](#booleans). Join its relative
+[standard module rules](#generic-data-types). Join its relative
 path components with `::` after removing the file extension. Each component
 must be a valid [identifier](#source-and-formatting). Reject duplicate
 module paths.

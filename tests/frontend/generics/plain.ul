@@ -1,0 +1,5 @@
+import std::bool::{Bool}
+
+function main() -> Exit {
+    return Exit[Bool]::Success()
+}

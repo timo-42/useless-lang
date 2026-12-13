@@ -1,10 +1,17 @@
 package frontend
 
 type parameter struct {
-	name, kind token
+	name token
+	kind typeRef
+}
+
+type typeRef struct {
+	token
+	args []typeRef
 }
 
 type declaration struct {
+	typeParams       []token
 	transform, infix bool
 	name             token
 	public           bool
@@ -19,7 +26,7 @@ type variant struct {
 
 type function struct {
 	params []parameter
-	result token
+	result typeRef
 	body   block
 }
 
@@ -34,6 +41,7 @@ type binding struct {
 }
 
 type expression struct {
+	typeArgs          []typeRef
 	transform, infix  bool
 	name, constructor token
 	args              []*expression
@@ -144,10 +152,11 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 			}
 			params := p.parameters()
 			p.expect("->")
-			result := p.name()
+			result := p.typeRef()
 			d.function = &function{params, result, p.block(true)}
 		case !d.infix && p.accept("type"):
 			d.name = p.name()
+			d.typeParams = p.typeParameters()
 			p.expect("{")
 			for {
 				d.variants = append(d.variants, variant{p.name(), p.parameters()})
@@ -180,6 +189,31 @@ func (p *parser) names() []token {
 	return names
 }
 
+func (p *parser) typeParameters() []token {
+	if !p.accept("[") {
+		return nil
+	}
+	names := p.names()
+	p.expect("]")
+	return names
+}
+
+func (p *parser) typeRef() typeRef {
+	return typeRef{p.name(), p.typeArguments()}
+}
+
+func (p *parser) typeArguments() []typeRef {
+	if !p.accept("[") {
+		return nil
+	}
+	args := []typeRef{p.typeRef()}
+	for p.accept(",") {
+		args = append(args, p.typeRef())
+	}
+	p.expect("]")
+	return args
+}
+
 func (p *parser) parameters() []parameter {
 	p.expect("(")
 	var params []parameter
@@ -187,7 +221,7 @@ func (p *parser) parameters() []parameter {
 		for {
 			name := p.name()
 			p.expect(":")
-			params = append(params, parameter{name, p.name()})
+			params = append(params, parameter{name, p.typeRef()})
 			if !p.accept(",") {
 				break
 			}
@@ -290,7 +324,9 @@ func (p *parser) primary() *expression {
 		e.call = true
 	} else {
 		e.name = p.name()
-		if p.accept("::") {
+		e.typeArgs = p.typeArguments()
+		if len(e.typeArgs) > 0 || p.peek().text == "::" {
+			p.expect("::")
 			e.constructor = p.name()
 			p.expect("(")
 			e.call = true

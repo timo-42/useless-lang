@@ -21,24 +21,24 @@ without numbering it. Link a later RFC or ADR back to the research.
 
 ## Language
 
-| Idea                                                             | Question                                                                  |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Integers and overflow](language/integers.md)                    | When should arithmetic grow, wrap, trap, saturate or return an error?     |
-| [Floating point and bounded values](language/floating-point.md)  | How do precision, rounding and range checks interact?                     |
-| [Constructors and standard data types](language/data-types.md)   | Can records, booleans, tuples and optional values share a representation? |
-| [Generics and compilation cost](language/generics.md)            | Can a generic body be checked once and specialized selectively?           |
-| [Compile-time selection](language/comptime.md)                   | Can generic transforms select implementations and storage layouts?        |
-| [Functions, patterns and control flow](language/functions.md)    | How do closures, partial calls, recursion and loops fit together?         |
-| [Recoverable errors and cleanup](language/error-handling.md)     | Which exits should run deferred actions?                                  |
-| [Interfaces and type witnesses](language/interfaces.md)          | Who may supply an implementation for a type?                              |
-| [Memory management](language/memory-management.md)               | Do call-scoped borrows work for compiler data structures?                 |
-| [Purity and function effects](language/effects.md)               | Which effects should appear in public signatures?                         |
-| [Caller-controlled asynchronous calls](language/async.md)        | Can callers choose when to suspend or spawn work?                         |
-| [Tasks, threads and processes](language/concurrency.md)          | How should work, parallel execution and isolation differ?                 |
-| [Macros and syntax expansion](language/macros.md)                | Can expansion stay predictable and preserve source locations?             |
-| [Custom operators](language/custom-operators.md)                 | Can readers determine grouping without tracing imports?                   |
-| [Language editions and versioned Core](language/editions.md)     | How can old packages coexist with corrected language rules?               |
-| [A first-order source experiment](language/source-experiment.md) | How small could a fully annotated source language be?                     |
+| Idea                                                             | Question                                                                                                |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Integers and overflow](language/integers.md)                    | When should arithmetic grow, wrap, trap, saturate or return an error?                                   |
+| [Floating point and bounded values](language/floating-point.md)  | How do precision, rounding and range checks interact?                                                   |
+| [Constructors and standard data types](language/data-types.md)   | Can records, booleans, tuples and optional values share a representation?                               |
+| [Generics and compilation cost](language/generics.md)            | Beyond [generic data types](../rfcs/0010-generic-data-types.md), how should generic bodies be compiled? |
+| [Compile-time selection](language/comptime.md)                   | Can generic transforms select implementations and storage layouts?                                      |
+| [Functions, patterns and control flow](language/functions.md)    | How do closures, partial calls, recursion and loops fit together?                                       |
+| [Recoverable errors and cleanup](language/error-handling.md)     | Which exits should run deferred actions?                                                                |
+| [Interfaces and type witnesses](language/interfaces.md)          | Who may supply an implementation for a type?                                                            |
+| [Memory management](language/memory-management.md)               | Do call-scoped borrows work for compiler data structures?                                               |
+| [Purity and function effects](language/effects.md)               | Which effects should appear in public signatures?                                                       |
+| [Caller-controlled asynchronous calls](language/async.md)        | Can callers choose when to suspend or spawn work?                                                       |
+| [Tasks, threads and processes](language/concurrency.md)          | How should work, parallel execution and isolation differ?                                               |
+| [Macros and syntax expansion](language/macros.md)                | Can expansion stay predictable and preserve source locations?                                           |
+| [Custom operators](language/custom-operators.md)                 | Can readers determine grouping without tracing imports?                                                 |
+| [Language editions and versioned Core](language/editions.md)     | How can old packages coexist with corrected language rules?                                             |
+| [A first-order source experiment](language/source-experiment.md) | How small could a fully annotated source language be?                                                   |
 
 ## Compiler
 

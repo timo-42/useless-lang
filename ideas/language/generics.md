@@ -2,6 +2,9 @@
 
 Status — Idea
 
+[RFC 0010](../../rfcs/0010-generic-data-types.md) implements explicit type
+arguments for closed data types. The broader design below remains exploratory.
+
 Can a generic body be checked once and specialized selectively?
 
 Reusable data structures alone require this facility: collections,

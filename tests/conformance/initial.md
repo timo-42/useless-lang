@@ -229,3 +229,18 @@ changes the tree and yields status 1.
 
 Reject lookalike Boolean types, invalid skipped operands and user infix
 declarations, including those under a project directory named `std`.
+
+## Generic data types
+
+[Rules](../../spec/initial.md#generic-data-types) · [Frontend cases](../frontend/generics/) · [Core cases](../backend/generics/)
+
+| Source                                                                                                                                           | Expected behavior                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| [Some](../frontend/examples/option.ul) and [None](../frontend/generics/none.ul)                                                                  | Pass an optional Boolean to a function. Exit with 0 for the supplied true value and 1 for the missing value. |
+| [Ok](../frontend/examples/result.ul) and [Err](../frontend/generics/error.ul)                                                                    | Bind the correct payload of a nested result. Exit with 0 and 1 respectively.                                 |
+| [Pair](../frontend/generics/pair.ul)                                                                                                             | Substitute both parameters, including a nested field, and match the result of an ordinary transform.         |
+| [Imported declarations](../frontend/generics/imported.case/main.ul)                                                                              | Resolve a forward reference in another module and share the same applied types across modules.               |
+| [Wrong argument](../frontend/generics/different.ul) and [wrong field](../frontend/generics/field.ul)                                             | Reject incompatible applications and payloads at the argument.                                               |
+| [Missing](../frontend/generics/missing.ul), [extra](../frontend/generics/extra.ul) or [unexpected](../frontend/generics/plain.ul) type arguments | Reject the application at its type name.                                                                     |
+| [Cycle](../frontend/generics/cycle.ul) and [private argument](../frontend/generics/private.ul)                                                   | Check dependencies and visibility through nested applications.                                               |
+| [Function](../frontend/generics/generic_function.ul) and [transform](../frontend/generics/generic_transform.ul)                                  | Reject type parameter lists on callable declarations.                                                        |

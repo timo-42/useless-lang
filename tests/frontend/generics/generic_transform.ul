@@ -1,0 +1,7 @@
+transform identity[T](value: T) -> T {
+    return value
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

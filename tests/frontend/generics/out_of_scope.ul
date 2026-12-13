@@ -1,0 +1,11 @@
+type Box[T] {
+    Wrap(item: T)
+}
+
+function use(item: T) -> Exit {
+    return Exit::Success()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

@@ -1,0 +1,7 @@
+type Pair[T, T] {
+    Empty()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

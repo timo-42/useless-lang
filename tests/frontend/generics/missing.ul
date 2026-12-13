@@ -1,0 +1,5 @@
+import std::option::{Option}
+
+function main() -> Exit {
+    return Option::None()
+}

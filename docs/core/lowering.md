@@ -3,7 +3,7 @@
 [Core guide](README.md) · [Worked examples](examples.md)
 
 The [bootstrap frontend](../../src/bootstrap/internal/frontend/frontend.go)
-checks the entry and its dependencies, then [lowers every declaration](../../src/bootstrap/internal/frontend/lower.go).
+checks the entry and its dependencies, then [lowers concrete declarations](../../src/bootstrap/internal/frontend/lower.go).
 For example, the source expression `Exit::Success()` becomes
 `["Construct", "Exit::Success", []]`. The Go implementation stores the
 resolved constructor as a constant.
@@ -69,3 +69,26 @@ The standard [infix example](../../tests/frontend/examples/transforms.ul)
 and [explicit calls](../../tests/frontend/transforms/explicit.ul) use the
 same substitution. In the [resulting tree](../../tests/backend/transforms/precedence.core),
 the inner match appears only in the false branch of the outer disjunction.
+
+## Generic data types
+
+Check [generic declarations](../../spec/initial.md#generic-data-types)
+once, with a distinct type parameter for each name. For each concrete
+application, substitute the arguments into every constructor field.
+A pattern uses the same constructor identity as the constructed value.
+The [nested result](../../tests/backend/generics/result.core) shows the
+concrete field types and branch bindings.
+
+Keep ordinary types in declaration order. Append concrete applications
+once each, in order of first use during lowering. Visit type arguments
+from left to right before recording the enclosing type. Process fields
+of queued types in turn, including those of unselected constructors.
+Use the qualified type name followed by bracketed, comma-separated
+argument identities, such as `std::result::Result[std::option::Option[Exit],Exit]`.
+The builtin `Exit` keeps its existing identity. Templates have no Core
+declaration. Validation and emission use ordinary closed types.
+
+Nested substitutions can double the length of a type name at each step.
+The bootstrap compiler limits the combined size of distinct applied type
+identities to 1 MiB per program. It reports `expansion_limit` at the
+declaration whose application exceeds that budget.

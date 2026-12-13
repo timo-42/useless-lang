@@ -1,0 +1,7 @@
+type Box[T] {
+    Wrap(value: T[Exit])
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

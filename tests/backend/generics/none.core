@@ -1,0 +1,46 @@
+["Program", "main",
+  [
+    ["Type", "std::bool::Bool",
+      [["Constructor", "std::bool::Bool::False", []], ["Constructor", "std::bool::Bool::True", []]]],
+    ["Type", "std::option::Option[std::bool::Bool]",
+      [
+        ["Constructor", "std::option::Option[std::bool::Bool]::None", []],
+        ["Constructor", "std::option::Option[std::bool::Bool]::Some", [["Field", "value", "std::bool::Bool"]]]
+      ]]
+  ],
+  [
+    ["Function", "std::bool::not", [["Parameter", "value", "std::bool::Bool"]], "std::bool::Bool",
+      ["Match", ["Variable", "value"],
+        [
+          ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::True", []]],
+          ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::False", []]]
+        ]]],
+    ["Function", "std::bool::equal",
+      [["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]], "std::bool::Bool",
+      ["Match", ["Variable", "left"],
+        [
+          ["Branch", "std::bool::Bool::False", [], ["Call", "std::bool::not", [["Variable", "right"]]]],
+          ["Branch", "std::bool::Bool::True", [], ["Variable", "right"]]
+        ]]],
+    ["Function", "std::bool::not_equal",
+      [["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]], "std::bool::Bool",
+      ["Call", "std::bool::not",
+        [["Call", "std::bool::equal", [["Variable", "left"], ["Variable", "right"]]]]]],
+    ["Function", "std::bool::xor",
+      [["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]], "std::bool::Bool",
+      ["Call", "std::bool::not_equal", [["Variable", "left"], ["Variable", "right"]]]],
+    ["Function", "none::is_enabled",
+      [["Parameter", "setting", "std::option::Option[std::bool::Bool]"]], "std::bool::Bool",
+      ["Match", ["Variable", "setting"],
+        [
+          ["Branch", "std::option::Option[std::bool::Bool]::None", [], ["Construct", "std::bool::Bool::False", []]],
+          ["Branch", "std::option::Option[std::bool::Bool]::Some", ["value"], ["Variable", "value"]]
+        ]]],
+    ["Function", "main", [], "Exit",
+      ["Let", "setting", ["Construct", "std::option::Option[std::bool::Bool]::None", []],
+        ["Match", ["Call", "none::is_enabled", [["Variable", "setting"]]],
+          [
+            ["Branch", "std::bool::Bool::True", [], ["Construct", "Exit::Success", []]],
+            ["Branch", "std::bool::Bool::False", [], ["Construct", "Exit::Failure", []]]
+          ]]]]
+  ]]

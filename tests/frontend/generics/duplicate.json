@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#generic-data-types",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "duplicate_name",
+      "at": "T"
+    }
+  ]
+}

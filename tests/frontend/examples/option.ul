@@ -1,0 +1,22 @@
+import std::bool::{Bool}
+import std::option::{Option}
+
+function is_enabled(setting: Option[Bool]) -> Bool {
+    return match setting {
+        case Option::None() {
+            Bool::False()
+        }
+        case Option::Some(value) {
+            value
+        }
+    }
+}
+
+function main() -> Exit {
+    let setting = Option[Bool]::Some(Bool::True())
+    return if is_enabled(setting) {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

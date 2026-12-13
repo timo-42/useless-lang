@@ -1,0 +1,13 @@
+import std::option::{Option}
+
+type Secret {
+    Hidden()
+}
+
+public function expose(value: Option[Secret]) -> Exit {
+    return Exit::Success()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

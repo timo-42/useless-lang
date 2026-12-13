@@ -1,0 +1,20 @@
+["Program", "main", [
+  ["Type", "values::Envelope[Exit]", [
+    ["Constructor", "values::Envelope[Exit]::Empty", []],
+    ["Constructor", "values::Envelope[Exit]::Full", [["Field", "payload", "values::Box[Exit]"]]]
+  ]],
+  ["Type", "values::Box[Exit]", [
+    ["Constructor", "values::Box[Exit]::Wrap", [["Field", "value", "Exit"]]]
+  ]]
+], [
+  ["Function", "values::empty", [], "values::Envelope[Exit]",
+    ["Construct", "values::Envelope[Exit]::Empty", []]],
+  ["Function", "main", [], "Exit",
+    ["Match", ["Call", "values::empty", []], [
+      ["Branch", "values::Envelope[Exit]::Empty", [], ["Construct", "Exit::Success", []]],
+      ["Branch", "values::Envelope[Exit]::Full", ["payload"],
+        ["Match", ["Variable", "payload"], [
+          ["Branch", "values::Box[Exit]::Wrap", ["value"], ["Variable", "value"]]
+        ]]]
+    ]]]
+]]

@@ -1,0 +1,9 @@
+import std::option::{Option}
+
+type Box[Option] {
+    Empty()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}
