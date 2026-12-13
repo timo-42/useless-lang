@@ -1,0 +1,11 @@
+{
+  "spec": "spec/initial.md#entry-point",
+  "adrs": [
+    "0006",
+    "0008"
+  ],
+  "compile": true,
+  "exit": 0,
+  "stdout": "",
+  "stderr": ""
+}

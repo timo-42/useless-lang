@@ -1,0 +1,12 @@
+{
+  "spec": "spec/initial.md#entry-point",
+  "adrs": [
+    "0005"
+  ],
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "missing_entry"
+    }
+  ]
+}

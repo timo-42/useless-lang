@@ -1,0 +1,13 @@
+{
+  "spec": "spec/initial.md#entry-point",
+  "adrs": [
+    "0005"
+  ],
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "invalid_entry",
+      "at": "main"
+    }
+  ]
+}
