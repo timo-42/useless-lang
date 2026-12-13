@@ -1,0 +1,32 @@
+function recover() -> Exit {
+    return Exit::Failure()
+}
+
+function eager(result: Exit, fallback: Exit) -> Exit {
+    return match result {
+        case Exit::Success() {
+            Exit::Success()
+        }
+        case Exit::Failure() {
+            fallback
+        }
+    }
+}
+
+transform retry(result: Exit, fallback: Exit) -> Exit {
+    return match result {
+        case Exit::Success() {
+            Exit::Success()
+        }
+        case Exit::Failure() {
+            fallback
+        }
+    }
+}
+
+function main() -> Exit {
+    // The function evaluates recover() before checking the result.
+    let result = eager(Exit::Success(), recover())
+    // The transform places recover() only in the failure branch.
+    return transform retry(result, recover())
+}

@@ -1,0 +1,6 @@
+["Program", "main", [], [
+  ["Function", "expansion::identity", [["Parameter", "value", "Exit"]], "Exit",
+    ["Variable", "value"]],
+  ["Function", "main", [], "Exit",
+    ["Call", "expansion::identity", [["Construct", "Exit::Success", []]]]]
+]]

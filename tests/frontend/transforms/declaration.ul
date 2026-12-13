@@ -1,0 +1,10 @@
+function main() -> Exit {
+    return transform generate()
+}
+
+transform generate() -> Exit {
+    // A transform must produce an expression.
+    return function generated() -> Exit {
+        return Exit::Success()
+    }
+}

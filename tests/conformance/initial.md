@@ -196,6 +196,24 @@ Reject calls with the wrong marker, argument count or type, including
 an ill-typed unused argument. Reject recursive expansion, excessive
 duplication and a transform used as the entry point.
 
+### Function and transform comparisons
+
+The [runnable examples](../../examples/transforms/README.md) compare
+ordinary calls and expansion in the same function. All valid cases exit
+with status 0. Check the differences before optimization.
+
+| Source                                           | Expected Core                                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| [Skip](../frontend/transforms/skip.ul)           | [Fallback in the failure branch](../backend/transforms/skip.core)                          |
+| [Repeat](../frontend/transforms/repeat.ul)       | [One, two and one calls to check](../backend/transforms/repeat.core)                       |
+| [Reorder](../frontend/transforms/reorder.ul)     | [Right operand bound before the left](../backend/transforms/reorder.core)                  |
+| [Capture](../frontend/transforms/capture.ul)     | [Two fresh bindings and the original caller reference](../backend/transforms/capture.core) |
+| [Expansion](../frontend/transforms/expansion.ul) | [Only the ordinary identity call remains](../backend/transforms/expansion.core)            |
+
+Reject a [type argument](../frontend/transforms/type_argument.ul) at
+`Exit` and a [generated declaration](../frontend/transforms/declaration.ul)
+at `function`.
+
 ## Short-circuit Boolean expressions
 
 [Rules](../../spec/initial.md#short-circuit-boolean-expressions) · [Executable cases](../frontend/transforms/)

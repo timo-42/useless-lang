@@ -1,0 +1,12 @@
+function identity(value: Exit) -> Exit {
+    return value
+}
+
+transform inline_identity(value: Exit) -> Exit {
+    return value
+}
+
+function main() -> Exit {
+    // Only the call to identity survives in Core.
+    return transform inline_identity(identity(Exit::Success()))
+}

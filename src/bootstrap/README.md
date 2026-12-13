@@ -110,6 +110,9 @@ The example exits with status 0. Changing `Bool::True()` to
 
 ## Inspect transforms
 
+[Compare functions and transforms](../../examples/transforms/README.md)
+to see which arguments run, how often they run and in which order.
+
 The [example](../../examples/transforms.ul) declares a typed `unless`
 transform. Its fallback expression is evaluated only if the condition
 fails. The standard library implements `and` and `or` with the same

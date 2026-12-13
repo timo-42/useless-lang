@@ -1,0 +1,26 @@
+function check() -> Exit {
+    return Exit::Success()
+}
+
+function use_twice(value: Exit) -> Exit {
+    let first = value
+    return value
+}
+
+transform repeat(value: Exit) -> Exit {
+    let first = value
+    return value
+}
+
+transform share(value: Exit) -> Exit {
+    let cached = value
+    let first = cached
+    return cached
+}
+
+function main() -> Exit {
+    // Count calls to check() in each expanded expression.
+    let once = use_twice(check())
+    let twice = transform repeat(check())
+    return transform share(check())
+}

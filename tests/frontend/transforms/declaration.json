@@ -1,0 +1,5 @@
+{
+  "spec": "spec/initial.md#expression-transforms",
+  "compile": false,
+  "diagnostics": [{ "code": "expected_name", "at": "function" }]
+}
