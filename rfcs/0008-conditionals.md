@@ -21,9 +21,10 @@ function main() -> Exit {
 
 ## Language rules
 
-Reserve the whole words `true`, `false`, `if` and `else`. This changes the
-[initial grammar](0003-source-and-formatting.md). Existing declarations
-or module paths using these words as names need renaming.
+The [source grammar](0003-source-and-formatting.md#language-rules) reserves
+`true`, `false`, `if` and `else` as whole words. Rename declarations and
+module path components that use these exact names. Longer identifiers
+such as `if_enabled` remain valid.
 
 Literals construct the corresponding [standard Boolean](0007-bool.md).
 Neither literals nor conditionals bring library names into scope.
