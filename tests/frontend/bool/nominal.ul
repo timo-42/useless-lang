@@ -1,0 +1,11 @@
+import std::bool::{not}
+
+type Bool {
+    False()
+    True()
+}
+
+function main() -> Exit {
+    let result = not(Bool::True())
+    return Exit::Success()
+}

@@ -52,6 +52,21 @@ See the [entry file](../../examples/modules/main.ul) and its
 [dependency](../../examples/modules/checks/result.ul). The example exits
 with status 0.
 
+## Use Booleans
+
+The compiler embeds [the standard library](../std/bool.ul) at build time.
+An explicit `import std::bool::{Bool, not, xor}` selects the bundled module
+even if a local `std/bool.ul` exists. Rebuild the compiler after editing
+the library.
+
+The [Boolean example](../../examples/bool.ul) matches the exclusive
+disjunction of a value and its opposite. It exits with status 0.
+
+```sh
+"$out/ul" compiler --target wasm examples/bool.ul -o "$out/bool.wasm"
+node tools/run-wasm.mjs "$out/bool.wasm"
+```
+
 ## Diagnostics
 
 The compiler exits with 0 on success, 1 for invalid source and 2 for usage,
