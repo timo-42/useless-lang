@@ -9,6 +9,9 @@ The [Go bootstrap compiler](src/bootstrap/README.md) builds the
 [first program](examples/first.ul) for both targets. The longer-term goal
 is to write the compiler in Useless itself.
 
+Browse the [HTML documentation](https://timo-42.github.io/useless-lang/)
+or try the [tested examples](examples/README.md).
+
 ## Repository map
 
 | Path                              | Purpose                                            |

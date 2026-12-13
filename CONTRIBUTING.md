@@ -69,3 +69,25 @@ searchable topic names and link related entries across indexes. Keep numbered re
 Register every new entry in [the example manifest](tests/examples.json)
 and follow the [example test guide](tests/README.md#test-every-example).
 Link the program from the [examples guide](examples/README.md).
+
+## Build the documentation
+
+From the repository root, create a Python environment outside the checkout
+and build the HTML site with the same strict checks as CI.
+
+```sh
+env_dir=$(mktemp -d)
+python3 -m venv "$env_dir"
+"$env_dir/bin/python" -m pip install -r tools/docs-requirements.txt
+"$env_dir/bin/python" tools/build_docs.py
+```
+
+The generated site starts at `site/index.html`. Edit the original Markdown
+and [navigation](mkdocs.yml). The builder converts links to documentation
+and example pages and points other repository links to GitHub.
+
+The [documentation workflow](.github/workflows/documentation.yml) builds
+after the compiler tests. Pull requests verify the build. Pushes to
+`main` publish the artifact to [GitHub Pages](https://timo-42.github.io/useless-lang/).
+Set the repository's Pages source to GitHub Actions when provisioning a
+new deployment.
