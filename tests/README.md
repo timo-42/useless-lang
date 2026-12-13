@@ -4,10 +4,10 @@ A `.ul` file contains Useless source. A `.core` file contains a single
 [JSON S-expression](../docs/core/representation.md). A matching `.json`
 file gives the expected result for either input.
 
-| Suite      | Input                                         | Expected result                                                                               |
-| ---------- | --------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Frontend   | [success.ul](frontend/success.ul)             | [success.json](frontend/success.json) points to the expected Core tree.                       |
-| Backend    | [success.core](backend/success.core)          | [success.json](backend/success.json) gives the process status and optional output.            |
+| Suite    | Input                                | Expected result                                                                    |
+| -------- | ------------------------------------ | ---------------------------------------------------------------------------------- |
+| Frontend | [success.ul](frontend/success.ul)    | [success.json](frontend/success.json) points to the expected Core tree.            |
+| Backend  | [success.core](backend/success.core) | [success.json](backend/success.json) gives the process status and optional output. |
 
 ## Run the stage tests
 
