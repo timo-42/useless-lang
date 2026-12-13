@@ -1,6 +1,6 @@
 # RFC 0010 — Generic data types
 
-Status — Implemented
+Status — Implemented in [PR #15](https://github.com/timo-42/useless-lang/pull/15)
 
 ## Motivation and examples
 
