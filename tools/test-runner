@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+if [ "$#" -ne 2 ] || [ "$1" != "--compiler" ] || [ -z "$2" ]; then
+    echo "usage: tools/test-runner --compiler PATH" >&2
+    exit 2
+fi
+case "$2" in
+    /*) compiler=$2 ;;
+    *) compiler=$PWD/$2 ;;
+esac
+cd "$(dirname "$0")/../src/bootstrap"
+exec go test -count=1 -v ./integration -run '^TestConformance$' -args -compiler "$compiler"

@@ -1,0 +1,13 @@
+{
+  "spec": "spec/initial.md#source-and-formatting",
+  "adrs": [
+    "0005"
+  ],
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "missing_return",
+      "at": "Exit"
+    }
+  ]
+}
