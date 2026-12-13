@@ -6,7 +6,7 @@ Status — Implemented in [PR #13](https://github.com/timo-42/useless-lang/pull/
 
 A predicate has two possible results. An expression can name the action
 for each result without repeating both constructor names. This
-[program](../examples/conditional.ul) exits with status 0 and no output.
+[program](../tests/frontend/examples/conditional.ul) exits with status 0 and no output.
 
 ```text
 import std::bool::{Bool}

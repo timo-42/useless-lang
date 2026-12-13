@@ -66,9 +66,9 @@ searchable topic names and link related entries across indexes. Keep numbered re
 
 ## Add a runnable example
 
-Register every new entry in [the example manifest](tests/examples.json)
+Add a shared fixture under [tests/frontend/examples/](tests/frontend/examples/)
 and follow the [example test guide](tests/README.md#test-every-example).
-Link the program from the [examples guide](examples/README.md).
+Link the program from the [examples guide](tests/frontend/examples/README.md).
 
 ## Build the documentation
 

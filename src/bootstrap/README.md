@@ -8,13 +8,13 @@ work.
 ## Build and run
 
 Use Go 1.24 or newer. From the repository root, build in a temporary directory
-and compile [the example](../../examples/first.ul) for both targets.
+and compile [the example](../../tests/frontend/examples/first.ul) for both targets.
 
 ```sh
 out=$(mktemp -d)
 (cd src/bootstrap && CGO_ENABLED=0 go build -o "$out/ul" ./cmd/ul)
-"$out/ul" compiler --target wasm examples/first.ul -o "$out/first.wasm"
-"$out/ul" compiler --target linux-amd64 examples/first.ul -o "$out/first"
+"$out/ul" compiler --target wasm tests/frontend/examples/first.ul -o "$out/first.wasm"
+"$out/ul" compiler --target linux-amd64 tests/frontend/examples/first.ul -o "$out/first"
 ```
 
 With Node installed, run the Wasm module on the development host.
@@ -44,12 +44,12 @@ and selects its public declaration `passed`. The same root applies to
 imports in every dependency.
 
 ```sh
-"$out/ul" compiler --target wasm examples/modules/main.ul -o "$out/modules.wasm"
+"$out/ul" compiler --target wasm tests/frontend/examples/modules.case/main.ul -o "$out/modules.wasm"
 node tools/run-wasm.mjs "$out/modules.wasm"
 ```
 
-See the [entry file](../../examples/modules/main.ul) and its
-[dependency](../../examples/modules/checks/result.ul). The example exits
+See the [entry file](../../tests/frontend/examples/modules.case/main.ul) and its
+[dependency](../../tests/frontend/examples/modules.case/checks/result.ul). The example exits
 with status 0.
 
 ## Use Booleans
@@ -59,17 +59,17 @@ An explicit `import std::bool::{Bool, not, xor}` selects the bundled module
 even if a local `std/bool.ul` exists. Rebuild the compiler after editing
 the library.
 
-The [Boolean example](../../examples/bool.ul) matches the exclusive
+The [Boolean example](../../tests/frontend/examples/bool.ul) matches the exclusive
 disjunction of a value and its opposite. It exits with status 0.
 
 ```sh
-"$out/ul" compiler --target wasm examples/bool.ul -o "$out/bool.wasm"
+"$out/ul" compiler --target wasm tests/frontend/examples/bool.ul -o "$out/bool.wasm"
 node tools/run-wasm.mjs "$out/bool.wasm"
 ```
 
 ## Bind Boolean values with let
 
-In the [variables example](../../examples/variables.ul), each `let` creates
+In the [variables example](../../tests/frontend/examples/variables.ul), each `let` creates
 an immutable local. The compiler infers `Bool` from the initializer.
 
 ```text
@@ -84,14 +84,14 @@ so the program exits with 0. Change only `muted` to `Bool::True()` and
 recompile to get status 1.
 
 ```sh
-"$out/ul" compiler --target wasm examples/variables.ul -o "$out/variables.wasm"
+"$out/ul" compiler --target wasm tests/frontend/examples/variables.ul -o "$out/variables.wasm"
 node tools/run-wasm.mjs "$out/variables.wasm"
 echo "$?"
 ```
 
 ## Use conditional expressions
 
-The [conditional example](../../examples/conditional.ul) imports `Bool`
+The [conditional example](../../tests/frontend/examples/conditional.ul) imports `Bool`
 from `std::bool` and constructs the condition with `Bool::True()`.
 Each branch ends in a value.
 Use the result in a binding, as an argument or after `return`.
@@ -110,18 +110,18 @@ The example exits with status 0. Changing `Bool::True()` to
 
 ## Inspect transforms
 
-[Compare functions and transforms](../../examples/transforms/README.md)
+[Compare functions and transforms](../../tests/frontend/examples/transforms/README.md)
 to see which arguments run, how often they run and in which order.
 
-The [example](../../examples/transforms.ul) declares a typed `unless`
+The [example](../../tests/frontend/examples/transforms.ul) declares a typed `unless`
 transform. Its fallback expression is evaluated only if the condition
 fails. The standard library implements `and` and `or` with the same
 mechanism. The expression `override or enabled and ready` tests the
 override first and skips the conjunction when the override is true.
 
 ```sh
-"$out/ul" expand examples/transforms.ul
-"$out/ul" compiler --target wasm examples/transforms.ul -o "$out/transforms.wasm"
+"$out/ul" expand tests/frontend/examples/transforms.ul
+"$out/ul" compiler --target wasm tests/frontend/examples/transforms.ul -o "$out/transforms.wasm"
 node tools/run-wasm.mjs "$out/transforms.wasm"
 ```
 

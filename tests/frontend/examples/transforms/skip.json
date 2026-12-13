@@ -1,5 +1,5 @@
 {
   "spec": "spec/initial.md#expression-transforms",
   "compile": true,
-  "core": "../../backend/transforms/skip.core"
+  "core": "../../../backend/transforms/skip.core"
 }

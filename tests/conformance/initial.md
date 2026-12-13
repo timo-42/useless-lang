@@ -145,8 +145,9 @@ function main() -> Exit {
 
 [Boolean rules](../../spec/initial.md#booleans) · [Executable cases](../frontend/bool/)
 
-Run the [example](../../examples/bool.ul) with a local `std/bool.ul`
-that declares only `public type Bool { Local() }`.
+Run the [Boolean example](../frontend/examples/bool.ul). The equivalent
+[conditional case](../frontend/conditionals/call.case/main.ul) must also use the
+standard module despite a [local replacement](../frontend/conditionals/call.case/std/bool.ul).
 
 | Change                                                | Expected result                                          |
 | ----------------------------------------------------- | -------------------------------------------------------- |
@@ -159,7 +160,7 @@ that declares only `public type Bool { Local() }`.
 
 [Rules](../../spec/initial.md#conditional-expressions) · [Executable cases](../frontend/conditionals/)
 
-The [conditional](../frontend/conditionals/enabled.ul) and
+The [conditional](../frontend/examples/conditional.ul) and
 [explicit match](../frontend/conditionals/explicit_match.ul) must lower
 to the [same Core program](../backend/conditionals/enabled.core).
 Both exit with status 0 and no output. The [muted case](../frontend/conditionals/muted.ul)
@@ -167,7 +168,7 @@ takes the alternative and exits with status 1.
 
 | Case                                                                                                                   | Expected result                                                |
 | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| [Call as condition](../frontend/conditionals/call.ul)                                                                  | One call in the match subject                                  |
+| [Call as condition](../frontend/conditionals/call.case/main.ul)                                                        | One call in the match subject                                  |
 | [Chained](../frontend/conditionals/chain.ul) and [nested](../frontend/conditionals/nested.ul) conditionals             | Identical Core, independent branch bindings, status 0          |
 | [Missing alternative](../frontend/conditionals/missing_else.ul)                                                        | Expect `else` at the closing function brace                    |
 | [Wrong condition](../frontend/conditionals/condition_type.ul) or [lookalike type](../frontend/conditionals/nominal.ul) | Type mismatch at the condition                                 |
@@ -198,17 +199,17 @@ duplication and a transform used as the entry point.
 
 ### Function and transform comparisons
 
-The [runnable examples](../../examples/transforms/README.md) compare
+The [runnable examples](../frontend/examples/transforms/README.md) compare
 ordinary calls and expansion in the same function. All valid cases exit
 with status 0. Check the differences before optimization.
 
-| Source                                           | Expected Core                                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| [Skip](../frontend/transforms/skip.ul)           | [Fallback in the failure branch](../backend/transforms/skip.core)                          |
-| [Repeat](../frontend/transforms/repeat.ul)       | [One, two and one calls to check](../backend/transforms/repeat.core)                       |
-| [Reorder](../frontend/transforms/reorder.ul)     | [Right operand bound before the left](../backend/transforms/reorder.core)                  |
-| [Capture](../frontend/transforms/capture.ul)     | [Two fresh bindings and the original caller reference](../backend/transforms/capture.core) |
-| [Expansion](../frontend/transforms/expansion.ul) | [Only the ordinary identity call remains](../backend/transforms/expansion.core)            |
+| Source                                                    | Expected Core                                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Skip](../frontend/examples/transforms/skip.ul)           | [Fallback in the failure branch](../backend/transforms/skip.core)                          |
+| [Repeat](../frontend/examples/transforms/repeat.ul)       | [One, two and one calls to check](../backend/transforms/repeat.core)                       |
+| [Reorder](../frontend/examples/transforms/reorder.ul)     | [Right operand bound before the left](../backend/transforms/reorder.core)                  |
+| [Capture](../frontend/examples/transforms/capture.ul)     | [Two fresh bindings and the original caller reference](../backend/transforms/capture.core) |
+| [Expansion](../frontend/examples/transforms/expansion.ul) | [Only the ordinary identity call remains](../backend/transforms/expansion.core)            |
 
 Reject a [type argument](../frontend/transforms/type_argument.ul) at
 `Exit` and a [generated declaration](../frontend/transforms/declaration.ul)
@@ -219,7 +220,7 @@ at `function`.
 [Rules](../../spec/initial.md#short-circuit-boolean-expressions) · [Executable cases](../frontend/transforms/)
 
 Check the complete [and](../frontend/transforms/table_and.ul) and
-[or](../frontend/transforms/table_or.ul) truth tables. The [infix form](../frontend/transforms/precedence.ul),
+[or](../frontend/transforms/table_or.ul) truth tables. The [infix form](../frontend/examples/transforms.ul),
 [explicit calls](../frontend/transforms/explicit.ul) and [handwritten branches](../frontend/transforms/manual.ul)
 share [one Core tree](../backend/transforms/precedence.core). Each right
 operand occurs only in the branch that needs it. The program exits with

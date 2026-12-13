@@ -4,7 +4,7 @@ Core is the private language between the source checker and the backends.
 By the time a program reaches Core, the compiler knows which declaration
 each reference means. Both backends receive the same validated program.
 
-The entire [first program](../../examples/first.ul) fits in one JSON
+The entire [first program](../../tests/frontend/examples/first.ul) fits in one JSON
 S-expression. Read each tagged array from left to right.
 
 ```json

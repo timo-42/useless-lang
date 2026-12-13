@@ -50,7 +50,7 @@ Every build lowers source to a complete Core program before optimization.
 Both targets validate that program before evaluating or emitting it.
 Use two kinds of shared compiler fixture.
 
-- **Source → Core.** Each successful [frontend case](../tests/frontend/modules/import.case/main.json)
+- **Source → Core.** Each successful [frontend case](../tests/frontend/examples/modules.case/main.json)
   names its expected [Core program](../tests/backend/modules/import.core).
   Compare the entire tree, including called functions and type declarations.
   Invalid source specifies diagnostics and produces no Core.

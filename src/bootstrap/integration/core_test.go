@@ -149,12 +149,12 @@ func TestFrontend(t *testing.T) {
 		})
 	}
 	t.Run("example_coverage", func(t *testing.T) {
-		err := filepath.WalkDir(filepath.Join(repoRoot, "examples"), func(path string, d fs.DirEntry, err error) error {
+		err := filepath.WalkDir(filepath.Join(repoRoot, "tests", "frontend", "examples"), func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err
 			}
 			if !d.IsDir() && filepath.Ext(path) == ".ul" && !covered[path] {
-				t.Errorf("%s: add an entry to tests/examples.json or import it from an example", path)
+				t.Errorf("%s: import this helper from a tested example", path)
 			}
 			return nil
 		})

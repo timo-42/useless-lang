@@ -1,5 +1,6 @@
 """Stage the repository's Markdown and runnable examples for a strict Zensical build."""
 
+import json
 import os
 import re
 import subprocess
@@ -10,9 +11,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "zensical.toml"
+EXAMPLES = Path("tests/frontend/examples")
 
 
 def page_name(path: Path) -> Path:
+    if path.is_relative_to(EXAMPLES):
+        # Keep published URLs independent of the fixture directory layout.
+        path = Path(
+            "examples",
+            *(part.removesuffix(".case") for part in path.relative_to(EXAMPLES).parts),
+        )
     if path.name == "README.md":
         # The records directories have both a guide and a topic index.
         return path.with_name(
@@ -56,20 +64,38 @@ def rewrite_links(text: str, path: Path, names: dict[Path, Path], repo: str) -> 
 
 def stage(directory: Path, repo: str) -> None:
     pages = [Path(name) for name in ("README.md", "CONTRIBUTING.md", "ROADMAP.md")]
-    for folder in ("docs", "examples", "spec", "rfcs", "adrs", "ideas", "tests", "src"):
+    for folder in ("docs", "spec", "rfcs", "adrs", "ideas", "tests", "src"):
         pages.extend(path.relative_to(ROOT) for path in (ROOT / folder).rglob("*.md"))
     examples = sorted(
-        path.relative_to(ROOT) for path in (ROOT / "examples").rglob("*.ul")
+        path.relative_to(ROOT) for path in (ROOT / EXAMPLES).rglob("*.ul")
     )
+    snippets = {}
+    for source in examples:
+        case = next((p for p in source.parents if p.suffix == ".case"), None)
+        entry = case / "main.ul" if case else source
+        expectation = json.loads(
+            (ROOT / entry.with_suffix(".json")).read_text(encoding="utf-8")
+        )
+        if expectation.get("compile") is not True:
+            raise ValueError(f"{entry}: examples must compile")
+        code = (ROOT / source).read_text(encoding="utf-8").rstrip()
+        snippets[source.relative_to(EXAMPLES).as_posix()] = f"```text\n{code}\n```"
     pages.extend(examples)
     names = {path: page_name(path) for path in pages}
 
     for path, dest in names.items():
-        text = (ROOT / path).read_text(encoding="utf-8")
         if path.suffix == ".ul":
-            text = f"# {path.as_posix()}\n\n```text\n{text.rstrip()}\n```\n"
+            snippet = snippets[path.relative_to(EXAMPLES).as_posix()]
+            text = f"# {path.as_posix()}\n\n{snippet}\n"
         else:
+            text = (ROOT / path).read_text(encoding="utf-8")
             text = rewrite_links(text, path, names, repo)
+            text = re.sub(
+                r"^<!-- example: (.+?) -->$",
+                lambda m: snippets[m[1]],
+                text,
+                flags=re.MULTILINE,
+            )
         output = directory / dest
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(text, encoding="utf-8")

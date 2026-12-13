@@ -7,7 +7,7 @@ Status — Implemented in [PR #14](https://github.com/timo-42/useless-lang/pull/
 A library author can use a typed template to place an expression inside a
 branch. The explicit `transform` marker tells readers that ordinary
 [argument evaluation](0004-functions.md) does not apply. This
-[program](../examples/transforms.ul) exits with status 0 and no output.
+[program](../tests/frontend/examples/transforms.ul) exits with status 0 and no output.
 The override skips the conjunction and the transform skips the fallback.
 
 ```text

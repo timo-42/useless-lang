@@ -4,21 +4,21 @@ A `.ul` file contains Useless source. A `.core` file contains a single
 [JSON S-expression](../docs/core/representation.md). A matching `.json`
 file gives the expected result for either input.
 
-| Suite    | Input                                | Expected result                                                                    |
-| -------- | ------------------------------------ | ---------------------------------------------------------------------------------- |
-| Frontend | [success.ul](frontend/success.ul)    | [success.json](frontend/success.json) points to the expected Core tree.            |
-| Backend  | [success.core](backend/success.core) | [success.json](backend/success.json) gives the process status and optional output. |
+| Suite    | Input                                  | Expected result                                                                    |
+| -------- | -------------------------------------- | ---------------------------------------------------------------------------------- |
+| Frontend | [first.ul](frontend/examples/first.ul) | [first.json](frontend/examples/first.json) points to the expected Core tree.       |
+| Backend  | [success.core](backend/success.core)   | [success.json](backend/success.json) gives the process status and optional output. |
 
 ## Choose the test suite
 
 Follow [ADR 0009](../adrs/0009-shared-core-tests.md) for new behavior and
 regressions. Keep inputs and expected results portable across compilers.
 
-| Behavior                                                | Shared fixtures                                                                                                                                                                    |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Valid source, including standard library calls          | Pair a [source case](frontend/bool/logic.case/main.json) with a complete [Core tree](backend/bool/logic.core) and [runtime expectation](backend/bool/logic.json). Run both stages. |
-| Invalid source                                          | Record [diagnostics](frontend/unknown.json) in the frontend suite.                                                                                                                 |
-| Core validation or emission without a source equivalent | Supply Core and a backend expectation, including [rejection cases](backend/invalid/README.md).                                                                                     |
+| Behavior                                                | Shared fixtures                                                                                                                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Valid source, including standard library calls          | Pair a [source case](frontend/examples/bool.json) with a complete [Core tree](backend/bool/logic.core) and [runtime expectation](backend/bool/logic.json). Run both stages. |
+| Invalid source                                          | Record [diagnostics](frontend/unknown.json) in the frontend suite.                                                                                                          |
+| Core validation or emission without a source equivalent | Supply Core and a backend expectation, including [rejection cases](backend/invalid/README.md).                                                                              |
 
 A compiler adapter reads fixtures, invokes its stages and compares results.
 Keep individual scenarios and assertions about program behavior in the
@@ -109,17 +109,18 @@ its absence. Use four-digit strings from the [ADR index](../adrs/index.md).
 
 ## Test every example
 
-[ADR 0010](../adrs/0010-tested-examples.md) requires coverage for every
-`.ul` file under [examples](../examples/README.md). Add each entry to
-[examples.json](examples.json). Keys are relative to `examples/` and
-values are relative to `tests/backend/`. For example, `"first.ul": "success.core"`
-uses the existing success tree and its runtime expectation. Register a
-new tree and its JSON expectation when no existing tree matches.
+Under [ADR 0010](../adrs/0010-tested-examples.md), the documentation
+publishes the [examples section](frontend/examples/) of the frontend suite.
+Add a valid case there using the same rules as any other frontend test.
+For example, [first.json](frontend/examples/first.json) pairs
+[first.ul](frontend/examples/first.ul) with [success.core](backend/success.core).
+Reuse an existing Core tree when it matches exactly. For a multi-file case,
+import every helper from the entry program, directly or transitively.
 
-The frontend test reads the actual source and tracks all imported files.
-An unregistered file must be reached by an example import. The CLI
-conformance runner builds each registered program twice for both targets
-and uses the same expectations as the backend tests.
+Link the source from the [examples guide](frontend/examples/README.md).
+To include a complete program in HTML, put `<!-- example: transforms/repeat.ul -->`
+on its own line with a path relative to `tests/frontend/examples/`.
+Keep a Markdown link alongside it for readers on GitHub.
 
 Run the full suite from the repository root with Go and Node installed.
 

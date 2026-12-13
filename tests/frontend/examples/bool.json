@@ -1,5 +1,5 @@
 {
   "spec": "spec/initial.md#booleans",
   "compile": true,
-  "core": "../../../backend/bool/logic.core"
+  "core": "../../backend/bool/logic.core"
 }

@@ -22,7 +22,7 @@ Keep inputs, variants and expectations in `tests/`. Reserve compiler-specific
 tests for implementation details such as the fixture adapter itself.
 
 Follow [ADR 0010](adrs/0010-tested-examples.md) for all runnable examples.
-Register entries in [the manifest](tests/examples.json) and verify that
+Put programs in [the frontend examples suite](tests/frontend/examples/) and verify that
 the [example tests](tests/README.md#test-every-example) cover every source.
 
 ## Using the records
