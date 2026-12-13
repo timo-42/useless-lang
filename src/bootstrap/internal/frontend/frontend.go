@@ -51,12 +51,12 @@ func LowerModules(file, source string, root fs.FS) (core.Program, *Diagnostic) {
 			return core.Program{}, fileProblem(file, "invalid_module_path", "invalid module path "+name)
 		}
 	}
-	entry, d := l.load(name, file, source)
+	entry, d := l.load(name, file, source, false)
 	if d != nil {
 		return core.Program{}, d
 	}
 	main := entry.scope["main"]
-	if main == nil || main.module != entry || main.function == nil {
+	if main == nil || main.module != entry || main.function == nil || main.transform {
 		d := fileProblem(file, "missing_entry", "entry file must define main")
 		d.Details["expected"] = "main"
 		return core.Program{}, d
@@ -69,7 +69,7 @@ func LowerModules(file, source string, root fs.FS) (core.Program, *Diagnostic) {
 		return core.Program{}, d
 	}
 
-	return c.lower(l.order), nil
+	return c.lower(l.order)
 }
 
 type loader struct {
@@ -89,7 +89,7 @@ func (m *module) problem(t token, code, message string) *Diagnostic {
 	return d
 }
 
-func (l *loader) load(name, file, source string) (*module, *Diagnostic) {
+func (l *loader) load(name, file, source string, bundled bool) (*module, *Diagnostic) {
 	m := &module{name: name, file: file, scope: map[string]*symbol{"Exit": exit}, exports: make(map[string]*symbol)}
 	tokens, d := lex(source)
 	var parsed syntax
@@ -103,6 +103,10 @@ func (l *loader) load(name, file, source string) (*module, *Diagnostic) {
 	l.active = append(l.active, name)
 	defer func() { l.active = l.active[:len(l.active)-1] }()
 	for _, decl := range parsed.declarations {
+		if decl.infix && (!bundled || name != "std::bool" || !decl.public ||
+			(decl.name.text != "and" && decl.name.text != "or")) {
+			return nil, m.problem(decl.name, "invalid_infix", "only 'and' and 'or' in bundled std::bool may be infix transforms")
+		}
 		if m.scope[decl.name.text] != nil {
 			return nil, m.problem(decl.name, "duplicate_name", "name already declared: "+decl.name.text)
 		}
@@ -154,7 +158,7 @@ func (l *loader) loadImport(m *module, imp selection) (*module, *Diagnostic) {
 	file := path.Join(parts...) + ".ul"
 	if relative, ok := strings.CutPrefix(file, "std/"); ok {
 		if source, err := std.Sources.ReadFile(relative); err == nil {
-			return l.load(name, file, string(source))
+			return l.load(name, file, string(source), true)
 		}
 	}
 	if l.root == nil {
@@ -164,5 +168,5 @@ func (l *loader) loadImport(m *module, imp selection) (*module, *Diagnostic) {
 	if err != nil {
 		return nil, m.problem(at, "unknown_module", fmt.Sprintf("cannot read module %s: %v", name, err))
 	}
-	return l.load(name, file, string(source))
+	return l.load(name, file, string(source), false)
 }

@@ -1,0 +1,11 @@
+{
+  "spec": "spec/initial.md#short-circuit-boolean-expressions",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "invalid_infix",
+      "at": "custom",
+      "path": "std/fake.ul"
+    }
+  ]
+}

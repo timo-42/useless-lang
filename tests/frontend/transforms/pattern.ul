@@ -1,0 +1,18 @@
+type Box {
+    Box(value: Exit)
+}
+
+transform unpack(box: Box, fallback: Exit) -> Exit {
+    return match box {
+        case Box::Box(value) {
+            let saved = value
+            fallback
+        }
+    }
+}
+
+function main() -> Exit {
+    let value = Exit::Success()
+    let saved = Box::Box(Exit::Failure())
+    return transform unpack(saved, value)
+}

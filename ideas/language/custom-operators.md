@@ -2,6 +2,10 @@
 
 Status — Idea
 
+[RFC 0009](../../rfcs/0009-transforms.md) adopts explicit expression
+transforms and two fixed standard infix operators. The broader alternatives
+below remain exploratory.
+
 How would a reviewer group this expression after a one-line edit?
 
 ```text

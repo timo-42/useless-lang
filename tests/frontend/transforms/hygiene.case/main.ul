@@ -1,0 +1,10 @@
+import choose::{select}
+
+function private_result() -> Exit {
+    return Exit::Failure()
+}
+
+function main() -> Exit {
+    let saved = Exit::Success()
+    return transform select(saved)
+}

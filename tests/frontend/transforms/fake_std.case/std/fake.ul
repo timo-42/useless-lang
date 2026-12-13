@@ -1,0 +1,3 @@
+public infix transform custom(left: Exit, right: Exit) -> Exit {
+    return left
+}

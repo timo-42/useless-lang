@@ -1,0 +1,12 @@
+transform twice(value: Exit) -> Exit {
+    let initial = value
+    return value
+}
+
+function check() -> Exit {
+    return Exit::Success()
+}
+
+function main() -> Exit {
+    return transform twice(check())
+}

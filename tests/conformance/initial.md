@@ -178,3 +178,35 @@ takes the alternative and exits with status 1.
 | [Reserved name](../frontend/conditionals/keyword.ul)                                                                   | Reject binding named `if`                                      |
 | [Keyword prefixes](../frontend/conditionals/prefix.ul)                                                                 | Accept `true` and `false` as locals and `if_enabled` as a name |
 | Unbound [`true`](../frontend/conditionals/unbound_true.ul) or [`false`](../frontend/conditionals/unbound_false.ul)     | Report an unknown local at the identifier                      |
+
+## Expression transforms
+
+[Rules](../../spec/initial.md#expression-transforms) · [Executable cases](../frontend/transforms/)
+
+The [unused argument](../frontend/transforms/unused.ul) and
+[nested call](../frontend/transforms/nested.ul) reduce to the same
+[success tree](../backend/success.core). The [repeated argument](../frontend/transforms/repeated.ul)
+produces [two calls](../backend/transforms/repeated.core). Check that an
+[imported transform](../frontend/transforms/hygiene.case/main.ul) retains
+its private helper and keeps the caller's binding separate from its own.
+The [pattern case](../frontend/transforms/pattern.ul) checks that neither
+a field binder nor a template local captures the caller's names.
+
+Reject calls with the wrong marker, argument count or type, including
+an ill-typed unused argument. Reject recursive expansion, excessive
+duplication and a transform used as the entry point.
+
+## Short-circuit Boolean expressions
+
+[Rules](../../spec/initial.md#short-circuit-boolean-expressions) · [Executable cases](../frontend/transforms/)
+
+Check the complete [and](../frontend/transforms/table_and.ul) and
+[or](../frontend/transforms/table_or.ul) truth tables. The [infix form](../frontend/transforms/precedence.ul),
+[explicit calls](../frontend/transforms/explicit.ul) and [handwritten branches](../frontend/transforms/manual.ul)
+share [one Core tree](../backend/transforms/precedence.core). Each right
+operand occurs only in the branch that needs it. The program exits with
+status 0. [Changing the grouping](../frontend/transforms/grouped.ul)
+changes the tree and yields status 1.
+
+Reject lookalike Boolean types, invalid skipped operands and user infix
+declarations, including those under a project directory named `std`.

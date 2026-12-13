@@ -108,6 +108,25 @@ return if enabled {
 The example exits with status 0. Changing `Bool::True()` to
 `Bool::False()` selects the alternative and gives status 1. An `else if` chain needs a final `else`.
 
+## Inspect transforms
+
+The [example](../../examples/transforms.ul) declares a typed `unless`
+transform. Its fallback expression is evaluated only if the condition
+fails. The standard library implements `and` and `or` with the same
+mechanism. The expression `override or enabled and ready` tests the
+override first and skips the conjunction when the override is true.
+
+```sh
+"$out/ul" expand examples/transforms.ul
+"$out/ul" compiler --target wasm examples/transforms.ul -o "$out/transforms.wasm"
+node tools/run-wasm.mjs "$out/transforms.wasm"
+```
+
+The example exits with status 0. The inspection command prints expanded
+function bodies before evaluation, including imported helpers, resolved
+names and generated binders. This display is for inspection and may use
+names and blocks outside the source grammar.
+
 ## Diagnostics
 
 The compiler exits with 0 on success, 1 for invalid source and 2 for usage,
@@ -132,7 +151,7 @@ Run the [shared cases](../../tests/README.md) with Node on PATH.
 ```
 
 The frontend parses each imported file, resolves declarations and checks
-types and cycles across the reachable modules. It lowers all declarations
+types and cycles across the reachable modules. It expands transforms and lowers types and functions
 to a [Core program](../../docs/core/representation.md) before optimization.
 Both [emitters](../../adrs/0008-entry-artifacts.md) validate that program
 and evaluate its pure, acyclic entry to determine the exit status at

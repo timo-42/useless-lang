@@ -1,0 +1,25 @@
+import std::bool::{Bool}
+
+function main() -> Exit {
+    let ff = Bool::False() and Bool::False()
+    let ft = Bool::False() and Bool::True()
+    let tf = Bool::True() and Bool::False()
+    let tt = Bool::True() and Bool::True()
+    return if ff {
+        Exit::Failure()
+    } else {
+        if ft {
+            Exit::Failure()
+        } else {
+            if tf {
+                Exit::Failure()
+            } else {
+                if tt {
+                    Exit::Success()
+                } else {
+                    Exit::Failure()
+                }
+            }
+        }
+    }
+}

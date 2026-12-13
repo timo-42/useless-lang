@@ -1,0 +1,3 @@
+transform main() -> Exit {
+    return Exit::Success()
+}

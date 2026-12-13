@@ -1,0 +1,7 @@
+transform first(value: Exit, ignored: Exit) -> Exit {
+    return value
+}
+
+function main() -> Exit {
+    return transform first(Exit::Success())
+}

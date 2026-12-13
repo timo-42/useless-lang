@@ -1,0 +1,63 @@
+["Program", "main", [
+  ["Type", "std::bool::Bool", [
+    ["Constructor", "std::bool::Bool::False", []],
+    ["Constructor", "std::bool::Bool::True", []]
+  ]]
+], [
+  ["Function", "std::bool::not", [["Parameter", "value", "std::bool::Bool"]], "std::bool::Bool",
+    ["Match", ["Variable", "value"], [
+      ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::True", []]],
+      ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::False", []]]
+    ]]],
+  ["Function", "std::bool::equal", [
+    ["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]
+  ], "std::bool::Bool",
+    ["Match", ["Variable", "left"], [
+      ["Branch", "std::bool::Bool::False", [], ["Call", "std::bool::not", [["Variable", "right"]]]],
+      ["Branch", "std::bool::Bool::True", [], ["Variable", "right"]]
+    ]]],
+  ["Function", "std::bool::not_equal", [
+    ["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]
+  ], "std::bool::Bool",
+    ["Call", "std::bool::not", [
+      ["Call", "std::bool::equal", [["Variable", "left"], ["Variable", "right"]]]
+    ]]],
+  ["Function", "std::bool::xor", [
+    ["Parameter", "left", "std::bool::Bool"], ["Parameter", "right", "std::bool::Bool"]
+  ], "std::bool::Bool",
+    ["Call", "std::bool::not_equal", [["Variable", "left"], ["Variable", "right"]]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "ff",
+      ["Match", ["Construct", "std::bool::Bool::False", []], [
+        ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::True", []]],
+        ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::False", []]]
+      ]],
+    ["Let", "ft",
+      ["Match", ["Construct", "std::bool::Bool::False", []], [
+        ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::True", []]],
+        ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::True", []]]
+      ]],
+    ["Let", "tf",
+      ["Match", ["Construct", "std::bool::Bool::True", []], [
+        ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::True", []]],
+        ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::False", []]]
+      ]],
+    ["Let", "tt",
+      ["Match", ["Construct", "std::bool::Bool::True", []], [
+        ["Branch", "std::bool::Bool::True", [], ["Construct", "std::bool::Bool::True", []]],
+        ["Branch", "std::bool::Bool::False", [], ["Construct", "std::bool::Bool::True", []]]
+      ]],
+    ["Match", ["Variable", "ff"], [
+      ["Branch", "std::bool::Bool::True", [], ["Construct", "Exit::Failure", []]],
+      ["Branch", "std::bool::Bool::False", [], ["Match", ["Variable", "ft"], [
+          ["Branch", "std::bool::Bool::True", [], ["Match", ["Variable", "tf"], [
+              ["Branch", "std::bool::Bool::True", [], ["Match", ["Variable", "tt"], [
+                  ["Branch", "std::bool::Bool::True", [], ["Construct", "Exit::Success", []]],
+                  ["Branch", "std::bool::Bool::False", [], ["Construct", "Exit::Failure", []]]
+                ]]],
+              ["Branch", "std::bool::Bool::False", [], ["Construct", "Exit::Failure", []]]
+            ]]],
+          ["Branch", "std::bool::Bool::False", [], ["Construct", "Exit::Failure", []]]
+        ]]]
+    ]]]]]]]
+]]

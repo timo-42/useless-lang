@@ -5,10 +5,11 @@ type parameter struct {
 }
 
 type declaration struct {
-	name     token
-	public   bool
-	function *function
-	variants []variant
+	transform, infix bool
+	name             token
+	public           bool
+	function         *function
+	variants         []variant
 }
 
 type variant struct {
@@ -33,6 +34,7 @@ type binding struct {
 }
 
 type expression struct {
+	transform, infix  bool
 	name, constructor token
 	args              []*expression
 	call              bool
@@ -92,7 +94,7 @@ func (p *parser) name() token {
 
 func identifier(name string) bool {
 	switch name {
-	case "function", "let", "return", "type", "match", "case", "import", "public", "if", "else":
+	case "function", "let", "return", "type", "match", "case", "import", "public", "if", "else", "transform", "infix", "and", "or":
 		return false
 	}
 	if len(name) == 0 || !letter(name[0]) {
@@ -117,20 +119,34 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 			imp.path = append(imp.path, p.name())
 			p.expect("::")
 		}
-		imp.names = p.names()
+		imp.names = []token{p.exportName()}
+		for p.accept(",") {
+			imp.names = append(imp.names, p.exportName())
+		}
 		p.expect("}")
 		file.imports = append(file.imports, imp)
 	}
 	for p.err == nil && p.peek().text != "" {
 		d := declaration{public: p.accept("public")}
+		d.infix = p.accept("infix")
+		if d.infix {
+			p.expect("transform")
+			d.transform = true
+		} else {
+			d.transform = p.accept("transform")
+		}
 		switch {
-		case p.accept("function"):
-			d.name = p.name()
+		case d.transform || p.accept("function"):
+			if d.infix {
+				d.name = p.exportName()
+			} else {
+				d.name = p.name()
+			}
 			params := p.parameters()
 			p.expect("->")
 			result := p.name()
 			d.function = &function{params, result, p.block(true)}
-		case p.accept("type"):
+		case !d.infix && p.accept("type"):
 			d.name = p.name()
 			p.expect("{")
 			for {
@@ -140,11 +156,20 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 				}
 			}
 		default:
-			p.err = p.peek().problem("parse", "trailing_input", "expected a function or type declaration")
+			p.err = p.peek().problem("parse", "trailing_input", "expected a function, transform or type declaration")
 		}
 		file.declarations = append(file.declarations, d)
 	}
 	return file, p.err
+}
+
+// Standard infix words can also be selected by an explicit import.
+func (p *parser) exportName() token {
+	t := p.peek()
+	if p.accept("and") || p.accept("or") {
+		return t
+	}
+	return p.name()
 }
 
 func (p *parser) names() []token {
@@ -192,6 +217,35 @@ func (p *parser) block(returnRequired bool) block {
 }
 
 func (p *parser) expression() *expression {
+	left := p.conjunction()
+	for p.err == nil && p.peek().text == "or" {
+		op := p.peek()
+		p.accept("or")
+		left = infixCall(op, left, p.conjunction())
+	}
+	return left
+}
+
+func (p *parser) conjunction() *expression {
+	left := p.primary()
+	for p.err == nil && p.peek().text == "and" {
+		op := p.peek()
+		p.accept("and")
+		left = infixCall(op, left, p.primary())
+	}
+	return left
+}
+
+func infixCall(op token, left, right *expression) *expression {
+	return &expression{name: op, transform: true, infix: true, call: true, args: []*expression{left, right}}
+}
+
+func (p *parser) primary() *expression {
+	if p.accept("(") {
+		e := p.expression()
+		p.expect(")")
+		return e
+	}
 	start := p.peek()
 	if p.accept("if") {
 		condition := p.expression()
@@ -199,7 +253,7 @@ func (p *parser) expression() *expression {
 		p.expect("else")
 		var no block
 		if p.peek().text == "if" {
-			no.result = p.expression()
+			no.result = p.primary()
 		} else {
 			no = p.block(false)
 		}
@@ -229,13 +283,20 @@ func (p *parser) expression() *expression {
 		}
 		return e
 	}
-	e := &expression{name: p.name()}
-	if p.accept("::") {
-		e.constructor = p.name()
+	e := &expression{transform: p.accept("transform")}
+	if e.transform {
+		e.name = p.exportName()
 		p.expect("(")
 		e.call = true
 	} else {
-		e.call = p.accept("(")
+		e.name = p.name()
+		if p.accept("::") {
+			e.constructor = p.name()
+			p.expect("(")
+			e.call = true
+		} else {
+			e.call = p.accept("(")
+		}
 	}
 	if e.call && !p.accept(")") {
 		if p.peek().text == "}" || p.peek().text == "" {

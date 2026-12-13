@@ -69,7 +69,7 @@ An ordinary function would evaluate both arguments under the
 Boolean values consistent with other closed types and avoids reserving
 two more names.
 The [design exploration](../ideas/language/data-types.md#conditionals)
-also discusses short-circuit operators, which remain separate work.
+also discusses the short-circuit operators added by [RFC 0009](0009-transforms.md).
 
 ## Implementation
 

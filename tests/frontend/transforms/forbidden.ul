@@ -1,0 +1,7 @@
+public infix transform custom(left: Exit, right: Exit) -> Exit {
+    return left
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

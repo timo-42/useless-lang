@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#expression-transforms",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "transform_required",
+      "at": "first"
+    }
+  ]
+}
