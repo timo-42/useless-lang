@@ -82,6 +82,9 @@ The initial design should exclude:
 These exclusions can be reconsidered only through concrete use cases and the
 top-level admission rule.
 
+[Compile-time selection in generic transforms](comptime.md) explores an
+alternative with explicit type-directed choices.
+
 ## Can Generics Stay Outside Core?
 
 Generics do not necessarily require generic forms in canonical Core. The
