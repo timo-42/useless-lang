@@ -1,6 +1,6 @@
 # RFC 0008 — Boolean literals and conditional expressions
 
-Status — Implemented
+Status — Implemented in [PR #13](https://github.com/timo-42/useless-lang/pull/13)
 
 ## Motivation and examples
 
