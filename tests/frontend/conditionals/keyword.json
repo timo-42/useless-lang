@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#boolean-literals-and-conditionals",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "expected_name",
+      "at": "false"
+    }
+  ]
+}

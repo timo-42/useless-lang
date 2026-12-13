@@ -154,3 +154,26 @@ that declares only `public type Bool { Local() }`.
 | Replace `not(enabled)` with `enabled`                 | Status 1                                                 |
 | Remove `Bool` from the imports                        | Reject the first unresolved type name                    |
 | Pass a locally declared two-constructor type to `not` | Reject the argument even if both constructor names agree |
+
+## Boolean literals and conditionals
+
+[Rules](../../spec/initial.md#boolean-literals-and-conditionals) · [Executable cases](../frontend/conditionals/)
+
+The [conditional](../frontend/conditionals/enabled.ul) and
+[explicit match](../frontend/conditionals/explicit_match.ul) must lower
+to the [same Core program](../backend/conditionals/enabled.core).
+Both exit with status 0 and no output. The [muted case](../frontend/conditionals/muted.ul)
+takes the alternative and exits with status 1.
+
+| Case                                                                                                                   | Expected result                                                    |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Call as condition](../frontend/conditionals/call.ul)                                                                  | One call in the match subject                                      |
+| [Chained](../frontend/conditionals/chain.ul) and [nested](../frontend/conditionals/nested.ul) conditionals             | Identical Core, independent branch bindings, status 0              |
+| [Missing alternative](../frontend/conditionals/missing_else.ul)                                                        | Expect `else` at the closing function brace                        |
+| [Wrong condition](../frontend/conditionals/condition_type.ul) or [lookalike type](../frontend/conditionals/nominal.ul) | Type mismatch at the condition                                     |
+| [Different result types](../frontend/conditionals/result_type.ul)                                                      | Type mismatch in the unselected alternative                        |
+| [Branch-local name](../frontend/conditionals/branch_scope.ul)                                                          | Reject use outside the branch                                      |
+| [Return in a branch](../frontend/conditionals/branch_return.ul)                                                        | Reject at `return`                                                 |
+| [Unimported type](../frontend/conditionals/no_implicit_name.ul)                                                        | Reject explicit use of `Bool`                                      |
+| [Reserved name](../frontend/conditionals/keyword.ul)                                                                   | Reject binding named `false`                                       |
+| [Keyword prefixes](../frontend/conditionals/prefix.ul)                                                                 | Accept longer names and a conditional as a call argument, status 0 |

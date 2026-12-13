@@ -1,0 +1,12 @@
+function main() -> Exit {
+    let result = if false {
+        Exit::Failure()
+    } else if true {
+        let status = Exit::Success()
+        status
+    } else {
+        let status = Exit::Failure()
+        status
+    }
+    return result
+}

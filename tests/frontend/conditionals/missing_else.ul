@@ -1,0 +1,6 @@
+function main() -> Exit {
+    let enabled = true
+    return if enabled {
+        Exit::Success()
+    }
+}

@@ -1,0 +1,17 @@
+import std::bool::{not}
+
+function main() -> Exit {
+    let if_enabled = true
+    let true_value = true
+    let false_value = false
+    let else_value = not(if if_enabled {
+        false_value
+    } else {
+        true_value
+    })
+    return if else_value {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

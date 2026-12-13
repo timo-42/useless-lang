@@ -126,7 +126,7 @@ func (c *checker) checkExpression(s *symbol, e *expression, locals map[string]*s
 		}
 		return kind, nil
 	case e.constructor.text != "":
-		kind := m.scope[e.name.text]
+		kind := m.constructorOwner(e.name)
 		if kind == nil || kind.function != nil {
 			return nil, m.problem(e.name, "unknown_type", "unknown type "+e.name.text)
 		}
@@ -168,11 +168,14 @@ func (c *checker) checkMatch(s *symbol, e *expression, locals map[string]*symbol
 		return nil, d
 	}
 	m := s.module
+	if e.name.text == "if" && kind != m.boolType {
+		return nil, m.problem(e.subject.name, "type_mismatch", "if condition must have type std::bool::Bool")
+	}
 	seen := make(map[string]bool)
 	var result *symbol
 	for _, b := range e.branches {
 		fields, exists := kind.constructors[b.constructor.text]
-		if m.scope[b.owner.text] != kind || !exists {
+		if m.constructorOwner(b.owner) != kind || !exists {
 			return nil, m.problem(b.constructor, "invalid_case", "case does not name a constructor of the matched type")
 		}
 		if seen[b.constructor.text] {
@@ -194,7 +197,7 @@ func (c *checker) checkMatch(s *symbol, e *expression, locals map[string]*symbol
 			return nil, d
 		}
 		if result != nil && result != branchResult {
-			return nil, m.problem(b.body.result.name, "type_mismatch", "match branches must have the same type")
+			return nil, m.problem(b.body.result.name, "type_mismatch", e.name.text+" branches must have the same type")
 		}
 		result = branchResult
 	}

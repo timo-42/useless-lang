@@ -35,8 +35,8 @@ NUL and a bare carriage return at their first offending byte.
 
 Identifiers start with an ASCII letter and continue with ASCII letters,
 digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
-`type`, `match`, `case`, `import` and `public`. Match whole words so that
-`match_result` remains an identifier.
+`type`, `match`, `case`, `import`, `public`, `true`, `false`, `if` and `else`.
+Match whole words so that `match_result` and `if_enabled` remain identifiers.
 
 A name is a non-keyword identifier. Parse each file independently of its
 imports. Brackets indicate optional syntax and braces indicate repetition.
@@ -53,7 +53,9 @@ constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
-expression  = name | name arguments | variant arguments | match
+expression  = name | name arguments | variant arguments | match | boolean | conditional
+boolean     = "true" | "false"
+conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name
 match       = "match" expression "{" branch { branch } "}"
@@ -87,9 +89,9 @@ must produce the same bytes as formatting once.
   and return its value to the caller. Reject a result whose type differs
   from the declared result type.
 - Only a function body can contain `return`, in that final position.
-  A [match branch](#closed-types-and-matching) ends with an expression whose
-  value becomes the value of the match. In `return match`, the function
-  returns that value.
+  A [match](#closed-types-and-matching) or
+  [conditional](#boolean-literals-and-conditionals) branch ends with an
+  expression whose value becomes the value of the enclosing expression.
 - For this first subset, reject cycles in the function call graph, including
   calls in unselected branches. Report the chain of calls forming the cycle.
 
@@ -161,3 +163,23 @@ All four functions take and return only `Bool`. They follow the
 - `equal(left, right)` returns true exactly when the constructors agree.
 - `not_equal(left, right)` and `xor(left, right)` return true exactly when
   the constructors differ.
+
+## Boolean literals and conditionals
+
+[RFC 0008](../rfcs/0008-conditionals.md) · [Conformance cases](../tests/conformance/initial.md#boolean-literals-and-conditionals)
+
+`true` and `false` construct the standard [Boolean](#booleans) values
+`Bool::True()` and `Bool::False()`. Literals and conditionals resolve
+the standard type directly, even in a file that declares its own `Bool`.
+They introduce no names into scope. Naming the standard type, its
+constructors or library functions still requires explicit imports.
+
+An `if` expression evaluates its condition once. Require the exact standard
+Boolean type and report a mismatch at the condition. Evaluate only the
+first block for true and only the alternative for false. Every conditional
+requires an `else`. An `else if` is a nested conditional in the alternative.
+
+Check both branches using the [match block rules](#closed-types-and-matching).
+Each block has its own local bindings and ends in a value expression.
+Both results must have the same type. Report a mismatch at the alternative
+result. A branch cannot contain a `return`.

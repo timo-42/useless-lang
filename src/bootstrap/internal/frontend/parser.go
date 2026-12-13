@@ -51,13 +51,15 @@ type selection struct {
 }
 
 type syntax struct {
+	boolUse      token
 	imports      []selection
 	declarations []declaration
 }
 
 type parser struct {
-	tokens []token
-	err    *Diagnostic
+	boolUse token
+	tokens  []token
+	err     *Diagnostic
 }
 
 func (p *parser) peek() token { return p.tokens[0] }
@@ -92,7 +94,7 @@ func (p *parser) name() token {
 
 func identifier(name string) bool {
 	switch name {
-	case "function", "let", "return", "type", "match", "case", "import", "public":
+	case "function", "let", "return", "type", "match", "case", "import", "public", "true", "false", "if", "else":
 		return false
 	}
 	if len(name) == 0 || !letter(name[0]) {
@@ -144,6 +146,7 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 		}
 		file.declarations = append(file.declarations, d)
 	}
+	file.boolUse = p.boolUse
 	return file, p.err
 }
 
@@ -183,13 +186,41 @@ func (p *parser) block(returnRequired bool) block {
 	if returnRequired && p.err == nil && !p.accept("return") {
 		p.err = p.peek().problem("parse", "missing_return", "insert return before the result expression")
 	}
+	if !returnRequired && p.err == nil && p.peek().text == "return" {
+		p.err = p.peek().problem("parse", "branch_return", "end the branch with a value without return")
+	}
 	b.result = p.expression()
 	p.expect("}")
 	return b
 }
 
 func (p *parser) expression() *expression {
-	if start := p.peek(); p.accept("match") {
+	start := p.peek()
+	if p.accept("true") || p.accept("false") {
+		p.useBool(start)
+		ctor := "True"
+		if start.text == "false" {
+			ctor = "False"
+		}
+		return &expression{name: start, constructor: token{text: ctor, span: start.span}, call: true}
+	}
+	if p.accept("if") {
+		p.useBool(start)
+		condition := p.expression()
+		yes := p.block(false)
+		p.expect("else")
+		var no block
+		if p.peek().text == "if" {
+			no.result = p.expression()
+		} else {
+			no = p.block(false)
+		}
+		return &expression{name: start, subject: condition, branches: []branch{
+			{owner: start, constructor: token{text: "True", span: start.span}, body: yes},
+			{owner: start, constructor: token{text: "False", span: start.span}, body: no},
+		}}
+	}
+	if p.accept("match") {
 		e := &expression{name: start, subject: p.expression()}
 		p.expect("{")
 		for {
@@ -232,4 +263,11 @@ func (p *parser) expression() *expression {
 		p.expect(")")
 	}
 	return e
+}
+
+// Record the first use for resolving the implicit standard module dependency.
+func (p *parser) useBool(at token) {
+	if p.boolUse.text == "" {
+		p.boolUse = at
+	}
 }

@@ -76,7 +76,8 @@ file. Append the constructor name to its owner's identity with `::`.
 Keep field and local names in their enclosing scopes. The built-in type
 and its constructors use `Exit`, `Exit::Success` and `Exit::Failure`.
 
-Visit imports depth first in source order. Emit each module once, after
+Visit imports depth first in source order. After explicit imports, visit
+`std::bool` for a file that uses Boolean literals or conditionals. Emit each module once, after
 its dependencies. Preserve declaration order within the type and function
 lists and source order within each declaration. See the
 [public type fixture](../../tests/backend/modules/public-type.core).
