@@ -1,6 +1,6 @@
 # RFC 0009 — Expression transforms and short-circuit operators
 
-Status — Implemented
+Status — Implemented in [PR #14](https://github.com/timo-42/useless-lang/pull/14)
 
 ## Motivation and examples
 
