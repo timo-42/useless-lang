@@ -59,4 +59,4 @@ operations it requires.
 - [Closed types](../rfcs/0005-closed-types.md)
 - [Modules](../rfcs/0006-modules.md)
 - [Compiler tests](../tests/README.md)
-- [Proposed shared Core fixtures across compiler stages](0009-shared-core-tests.md)
+- [Shared Core fixtures across compiler stages](0009-shared-core-tests.md)

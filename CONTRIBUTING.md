@@ -53,6 +53,10 @@ can follow the reasoning.
 Routine fixes, refactoring and documentation edits can go straight to a PR.
 For a bug fix, include a regression test when applicable.
 
+For compiler and standard library changes, follow [ADR 0009](adrs/0009-shared-core-tests.md).
+[Choose the shared fixtures](tests/README.md#choose-the-test-suite) that
+exercise the behavior and run the affected stages and CLI conformance suite.
+
 ## Maintain the indexes
 
 When adding a document or changing its status, title or relationships, update

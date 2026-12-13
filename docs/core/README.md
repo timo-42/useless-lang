@@ -37,7 +37,7 @@ Core input or output command.
 
 The [Go bootstrap](../../src/bootstrap/internal/core/core.go) represents
 the entry identity, types, functions and all five expression forms.
-[Proposed ADR 0009](../../adrs/0009-shared-core-tests.md) describes the
+[ADR 0009](../../adrs/0009-shared-core-tests.md) describes the
 shared source-to-Core and Core-to-binary fixtures. The separate
 [reference evaluator experiment](../../ideas/compiler/core-experiment.md)
 explores a larger language with its own syntax.
