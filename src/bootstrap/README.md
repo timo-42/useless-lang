@@ -67,6 +67,19 @@ disjunction of a value and its opposite. It exits with status 0.
 node tools/run-wasm.mjs "$out/bool.wasm"
 ```
 
+## Use generic data types
+
+The [optional setting](../../tests/frontend/examples/option.ul) imports
+`std::option::{Option}`. Write `Option[Bool]::Some(Bool::True())` to supply a
+value or `Option[Bool]::None()` to omit it. In a match, write
+`case Option::Some(value)` because the subject fixes the type of `value`.
+
+The [result example](../../tests/frontend/examples/result.ul) combines
+`std::result::{Result}` with `Option` to distinguish an error, a missing
+value and a present value.
+
+<!-- example: result.ul -->
+
 ## Bind Boolean values with let
 
 In the [variables example](../../tests/frontend/examples/variables.ul), each `let` creates

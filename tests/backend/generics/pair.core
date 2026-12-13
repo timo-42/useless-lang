@@ -1,0 +1,43 @@
+["Program", "main",
+  [
+    ["Type", "std::option::Option[Exit]",
+      [
+        ["Constructor", "std::option::Option[Exit]::None", []],
+        ["Constructor", "std::option::Option[Exit]::Some", [["Field", "value", "Exit"]]]
+      ]],
+    ["Type", "std::option::Option[std::option::Option[Exit]]",
+      [
+        ["Constructor", "std::option::Option[std::option::Option[Exit]]::None", []],
+        ["Constructor", "std::option::Option[std::option::Option[Exit]]::Some", [["Field", "value", "std::option::Option[Exit]"]]]
+      ]],
+    ["Type", "pair::Pair[Exit,std::option::Option[Exit]]",
+      [
+        ["Constructor", "pair::Pair[Exit,std::option::Option[Exit]]::Both",
+          [
+            ["Field", "first", "Exit"],
+            ["Field", "second", "std::option::Option[std::option::Option[Exit]]"]
+          ]]
+      ]]
+  ],
+  [
+    ["Function", "main", [], "Exit",
+      ["Let", "empty", ["Construct", "std::option::Option[Exit]::None", []],
+        ["Let", "nested",
+          ["Construct", "std::option::Option[std::option::Option[Exit]]::Some", [["Variable", "empty"]]],
+          ["Let", "pair",
+            ["Construct", "pair::Pair[Exit,std::option::Option[Exit]]::Both", [["Construct", "Exit::Failure", []], ["Variable", "nested"]]],
+            ["Match",
+              ["Match", ["Variable", "pair"],
+                [
+                  ["Branch", "pair::Pair[Exit,std::option::Option[Exit]]::Both", ["first$1", "second$1"], ["Variable", "second$1"]]
+                ]],
+              [
+                ["Branch", "std::option::Option[std::option::Option[Exit]]::Some", ["inner"],
+                  ["Match", ["Variable", "inner"],
+                    [
+                      ["Branch", "std::option::Option[Exit]::None", [], ["Construct", "Exit::Success", []]],
+                      ["Branch", "std::option::Option[Exit]::Some", ["value"], ["Variable", "value"]]
+                    ]]],
+                ["Branch", "std::option::Option[std::option::Option[Exit]]::None", [], ["Construct", "Exit::Failure", []]]
+              ]]]]]]
+  ]]

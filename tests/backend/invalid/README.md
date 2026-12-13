@@ -5,7 +5,7 @@ matching JSON file containing `{"reject": true}`. The [backend tests](../../../s
 require both targets to reject it without producing bytes. The adapter
 checks fixture shape first. A malformed tree fails the test.
 
-Examples include a [dangling call](unknown-call.core), an
+Examples include an [incompatible generic argument](generic-argument.core), a [dangling call](unknown-call.core), an
 [incomplete match](missing-branch.core) and a [recursive call in an
 unselected branch](recursive-call.core). See the [validation rules](../../../docs/core/validation.md)
 and [test guide](../../README.md).

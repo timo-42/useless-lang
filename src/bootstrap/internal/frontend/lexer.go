@@ -69,7 +69,7 @@ func lex(src string) ([]token, *Diagnostic) {
 			}
 		case strings.HasPrefix(src[i:], "::"), strings.HasPrefix(src[i:], "->"):
 			i += 2
-		case strings.ContainsRune("(){}:,=", r):
+		case strings.ContainsRune("(){}[]:,=", r):
 			i++
 		default:
 			return bad(fmt.Sprintf("unexpected character %q", r))

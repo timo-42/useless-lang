@@ -2,9 +2,19 @@ package frontend
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/timo-42/useless-lang/src/bootstrap/internal/core"
 )
+
+// Concrete applications follow ordinary types in first-use order. Process
+// the queue as it grows because a field may require another application.
+type concreteTypes struct {
+	names map[*symbol]string
+	queue []*symbol
+	bytes int
+	err   *Diagnostic
+}
 
 // The entry keeps its conventional identity. Qualify every other declaration
 // by its defining file, including private helpers in imported modules.
@@ -15,26 +25,59 @@ func (c *checker) id(s *symbol) string {
 	if s == exit {
 		return core.Exit
 	}
-	return s.module.name + "::" + s.name.text
+	name := s.module.name + "::" + s.name.text
+	if s.origin == nil {
+		return name
+	}
+	types := &c.concrete
+	if id, ok := types.names[s]; ok {
+		return id
+	}
+	// Nested field substitutions can double the size of an identity at each
+	// level even when the source declaration graph is acyclic.
+	const maxIdentityBytes = 1 << 20
+	types.bytes += len(name) + 1 // Opening bracket, then a comma or closing bracket per argument.
+	args := make([]string, len(s.arguments))
+	for i, a := range s.arguments {
+		args[i] = c.id(a)
+		if types.err != nil {
+			return ""
+		}
+		types.bytes += len(args[i]) + 1
+		if types.bytes > maxIdentityBytes {
+			types.err = s.module.problem(s.name, "expansion_limit", "generic type identities exceed compiler limit")
+			return ""
+		}
+	}
+	id := name + "[" + strings.Join(args, ",") + "]"
+	types.names[s] = id
+	types.queue = append(types.queue, s)
+	return id
+}
+
+func (c *checker) lowerType(s *symbol) core.Type {
+	t := core.Type{Name: c.id(s)}
+	for _, v := range s.variants {
+		ctor := core.Constructor{Name: t.Name + "::" + v.name.text}
+		fields, _ := s.fields(v.name.text)
+		for i, field := range v.fields {
+			ctor.Fields = append(ctor.Fields, core.Field{Name: field.name.text, Type: c.id(fields[i])})
+		}
+		t.Constructors = append(t.Constructors, ctor)
+	}
+	return t
 }
 
 func (c *checker) lower(modules []*module) (core.Program, *Diagnostic) {
+	c.concrete.names = make(map[*symbol]string)
 	p := core.Program{Entry: "main"}
 	for _, m := range modules {
 		for _, s := range m.locals {
-			if s.transform {
+			if s.transform || len(s.typeParams) > 0 {
 				continue
 			}
 			if s.function == nil {
-				t := core.Type{Name: c.id(s)}
-				for _, v := range s.variants {
-					ctor := core.Constructor{Name: t.Name + "::" + v.name.text}
-					for i, field := range v.fields {
-						ctor.Fields = append(ctor.Fields, core.Field{Name: field.name.text, Type: c.id(s.constructors[v.name.text][i])})
-					}
-					t.Constructors = append(t.Constructors, ctor)
-				}
-				p.Types = append(p.Types, t)
+				p.Types = append(p.Types, c.lowerType(s))
 				continue
 			}
 			f := core.Function{Name: c.id(s), Result: c.id(s.result)}
@@ -48,6 +91,12 @@ func (c *checker) lower(modules []*module) (core.Program, *Diagnostic) {
 			}
 			p.Functions = append(p.Functions, f)
 		}
+	}
+	for i := 0; i < len(c.concrete.queue) && c.concrete.err == nil; i++ {
+		p.Types = append(p.Types, c.lowerType(c.concrete.queue[i]))
+	}
+	if c.concrete.err != nil {
+		return core.Program{}, c.concrete.err
 	}
 	return p, nil
 }
@@ -158,7 +207,7 @@ func (l *lowerer) expr(env *environment, e *expression) core.Expr {
 		}
 	}
 	if e.constructor.text != "" {
-		return core.Construct{Constructor: l.id(env.module.scope[e.name.text]) + "::" + e.constructor.text, Fields: args}
+		return core.Construct{Constructor: l.id(l.resolved[e]) + "::" + e.constructor.text, Fields: args}
 	}
 	return core.Call{Function: l.id(l.resolved[e]), Arguments: args}
 }

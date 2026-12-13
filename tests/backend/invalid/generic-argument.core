@@ -1,0 +1,16 @@
+["Program", "main", [
+  ["Type", "std::option::Option[Exit]", [
+    ["Constructor", "std::option::Option[Exit]::None", []],
+    ["Constructor", "std::option::Option[Exit]::Some", [["Field", "value", "Exit"]]]
+  ]],
+  ["Type", "std::option::Option[std::option::Option[Exit]]", [
+    ["Constructor", "std::option::Option[std::option::Option[Exit]]::None", []],
+    ["Constructor", "std::option::Option[std::option::Option[Exit]]::Some", [["Field", "value", "std::option::Option[Exit]"]]]
+  ]]
+], [
+  ["Function", "different::take", [["Parameter", "value", "std::option::Option[Exit]"]], "Exit",
+    ["Construct", "Exit::Success", []]],
+  ["Function", "main", [], "Exit",
+    ["Let", "other", ["Construct", "std::option::Option[std::option::Option[Exit]]::None", []],
+      ["Call", "different::take", [["Variable", "other"]]]]]
+]]

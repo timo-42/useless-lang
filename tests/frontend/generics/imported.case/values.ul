@@ -1,0 +1,12 @@
+public type Envelope[T] {
+    Empty()
+    Full(payload: Box[T])
+}
+
+public type Box[T] {
+    Wrap(value: T)
+}
+
+public function empty() -> Envelope[Exit] {
+    return Envelope[Exit]::Empty()
+}

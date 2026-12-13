@@ -18,6 +18,8 @@ All examples currently exit with status 0 and produce no output.
 | [Booleans](bool.ul)                              | Construct a Boolean and call standard library functions.               |
 | [Variables](variables.ul)                        | Bind intermediate results with `let`.                                  |
 | [Conditionals](conditional.ul)                   | Select one branch with `if` and `else`.                                |
+| [Option](option.ul)                              | Read an optional Boolean setting.                                      |
+| [Result](result.ul)                              | Distinguish an error from a successful but missing value.              |
 | [Transforms](transforms.ul)                      | Combine an explicit transform with `and` and `or`.                     |
 | [Functions and transforms](transforms/README.md) | Compare five programs using `ul expand`.                               |
 

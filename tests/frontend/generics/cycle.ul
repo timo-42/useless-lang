@@ -1,0 +1,9 @@
+import std::option::{Option}
+
+type Loop[T] {
+    Next(value: Option[Loop[T]])
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

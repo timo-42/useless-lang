@@ -19,6 +19,11 @@ type module struct {
 }
 
 type symbol struct {
+	parameters map[string]*symbol
+	origin     *symbol
+	arguments  []*symbol
+	instances  instanceSet
+	bindings   map[*symbol]*symbol
 	declaration
 	module       *module
 	signature    []*symbol
@@ -61,7 +66,7 @@ func LowerModules(file, source string, root fs.FS) (core.Program, *Diagnostic) {
 		d.Details["expected"] = "main"
 		return core.Program{}, d
 	}
-	if len(main.function.params) != 0 || main.function.result.text != "Exit" {
+	if len(main.function.result.args) != 0 || len(main.function.params) != 0 || main.function.result.text != "Exit" {
 		return core.Program{}, entry.problem(main.name, "invalid_entry", "expected function main() -> Exit")
 	}
 	c := checker{entry: main, resolved: make(map[*expression]*symbol)}

@@ -1,0 +1,34 @@
+import std::option::{Option}
+
+type Pair[A, B] {
+    Both(first: A, second: Option[B])
+}
+
+transform second(pair: Pair[Exit, Option[Exit]]) -> Option[Option[Exit]] {
+    return match pair {
+        case Pair::Both(first, second) {
+            second
+        }
+    }
+}
+
+function main() -> Exit {
+    let empty = Option[Exit]::None()
+    let nested = Option[Option[Exit]]::Some(empty)
+    let pair = Pair[Exit, Option[Exit]]::Both(Exit::Failure(), nested)
+    return match transform second(pair) {
+        case Option::Some(inner) {
+            match inner {
+                case Option::None() {
+                    Exit::Success()
+                }
+                case Option::Some(value) {
+                    value
+                }
+            }
+        }
+        case Option::None() {
+            Exit::Failure()
+        }
+    }
+}

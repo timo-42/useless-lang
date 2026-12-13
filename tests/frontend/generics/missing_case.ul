@@ -1,0 +1,9 @@
+import std::option::{Option}
+
+function main() -> Exit {
+    return match Option[Exit]::None() {
+        case Option::None() {
+            Exit::Success()
+        }
+    }
+}

@@ -1,0 +1,24 @@
+import std::option::{Option}
+import std::result::{Result}
+
+function read() -> Result[Option[Exit], Exit] {
+    return Result[Option[Exit], Exit]::Err(Exit::Failure())
+}
+
+function main() -> Exit {
+    return match read() {
+        case Result::Ok(status) {
+            match status {
+                case Option::Some(value) {
+                    value
+                }
+                case Option::None() {
+                    Exit::Failure()
+                }
+            }
+        }
+        case Result::Err(error) {
+            error
+        }
+    }
+}
