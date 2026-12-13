@@ -67,6 +67,28 @@ disjunction of a value and its opposite. It exits with status 0.
 node tools/run-wasm.mjs "$out/bool.wasm"
 ```
 
+## Bind Boolean values with let
+
+In the [variables example](../../examples/variables.ul), each `let` creates
+an immutable local. The compiler infers `Bool` from the initializer.
+
+```text
+let muted = Bool::False()
+let sound_enabled = not(muted)
+let expected = Bool::True()
+let matches = equal(sound_enabled, expected)
+```
+
+The final `match` turns `matches` into an exit status. Sound is enabled,
+so the program exits with 0. Change only `muted` to `Bool::True()` and
+recompile to get status 1.
+
+```sh
+"$out/ul" compiler --target wasm examples/variables.ul -o "$out/variables.wasm"
+node tools/run-wasm.mjs "$out/variables.wasm"
+echo "$?"
+```
+
 ## Diagnostics
 
 The compiler exits with 0 on success, 1 for invalid source and 2 for usage,

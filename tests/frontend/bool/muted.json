@@ -1,0 +1,5 @@
+{
+  "spec": "spec/initial.md#functions-and-bindings",
+  "compile": true,
+  "core": "../../backend/bool/muted.core"
+}

@@ -1,0 +1,17 @@
+import std::bool::{Bool, equal, not}
+
+function main() -> Exit {
+    let muted = Bool::False()
+    let sound_enabled = not(muted)
+    let expected = Bool::True()
+    let matches = equal(sound_enabled, expected)
+
+    return match matches {
+        case Bool::True() {
+            Exit::Success()
+        }
+        case Bool::False() {
+            Exit::Failure()
+        }
+    }
+}
