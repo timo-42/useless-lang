@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/timo-42/useless-lang/src/bootstrap/internal/core"
+	"github.com/timo-42/useless-lang/src/std"
 )
 
 type module struct {
@@ -40,8 +41,8 @@ func Lower(file, source string) (core.Program, *Diagnostic) {
 	return LowerModules(file, source, nil)
 }
 
-// LowerModules resolves imports relative to root. The caller supplies the
-// entry bytes separately so single-file clients can use the same frontend.
+// LowerModules resolves bundled modules first, then imports relative to root.
+// Callers supply entry bytes separately to support single-file programs.
 func LowerModules(file, source string, root fs.FS) (core.Program, *Diagnostic) {
 	l := loader{root: root, modules: make(map[string]*module)}
 	name := strings.ReplaceAll(strings.TrimSuffix(file, ".ul"), "/", "::")
@@ -151,6 +152,11 @@ func (l *loader) loadImport(m *module, imp selection) (*module, *Diagnostic) {
 		}
 	}
 	file := path.Join(parts...) + ".ul"
+	if relative, ok := strings.CutPrefix(file, "std/"); ok {
+		if source, err := std.Sources.ReadFile(relative); err == nil {
+			return l.load(name, file, string(source))
+		}
+	}
 	if l.root == nil {
 		return nil, m.problem(at, "unknown_module", "cannot find module "+name)
 	}

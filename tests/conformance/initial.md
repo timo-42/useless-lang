@@ -140,3 +140,17 @@ function main() -> Exit {
 | Add `failed` to the import list                                    | Reject the unused missing export at `failed`         |
 | Remove the import                                                  | Reject the unresolved call to `passed`               |
 | Make `main` public and add `import main::{main}` before the helper | Report the cycle through `main` and `checks::result` |
+
+## Booleans
+
+[Boolean rules](../../spec/initial.md#booleans) · [Executable cases](../frontend/bool/)
+
+Run the [example](../../examples/bool.ul) with a local `std/bool.ul`
+that declares only `public type Bool { Local() }`.
+
+| Change                                                | Expected result                                          |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| None                                                  | Status 0 using the standard module                       |
+| Replace `not(enabled)` with `enabled`                 | Status 1                                                 |
+| Remove `Bool` from the imports                        | Reject the first unresolved type name                    |
+| Pass a locally declared two-constructor type to `not` | Reject the argument even if both constructor names agree |

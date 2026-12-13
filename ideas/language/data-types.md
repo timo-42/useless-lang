@@ -98,6 +98,9 @@ or discard owned fields merely because their containing constructor is known.
 
 ## Bool Is an Enum
 
+[RFC 0007](../../rfcs/0007-bool.md) implements the closed type and four
+functions. The syntax and extensions below remain exploratory.
+
 `Bool` belongs to the mandatory standard library and is semantically an ordinary
 closed enum:
 

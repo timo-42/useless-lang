@@ -1,0 +1,34 @@
+public type Bool {
+    False()
+    True()
+}
+
+public function not(value: Bool) -> Bool {
+    return match value {
+        case Bool::False() {
+            Bool::True()
+        }
+        case Bool::True() {
+            Bool::False()
+        }
+    }
+}
+
+public function equal(left: Bool, right: Bool) -> Bool {
+    return match left {
+        case Bool::False() {
+            not(right)
+        }
+        case Bool::True() {
+            right
+        }
+    }
+}
+
+public function not_equal(left: Bool, right: Bool) -> Bool {
+    return not(equal(left, right))
+}
+
+public function xor(left: Bool, right: Bool) -> Bool {
+    return not_equal(left, right)
+}

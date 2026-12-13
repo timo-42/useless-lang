@@ -1,0 +1,13 @@
+import std::bool::{Bool, not, xor}
+
+function main() -> Exit {
+    let enabled = Bool::True()
+    return match xor(enabled, not(enabled)) {
+        case Bool::True() {
+            Exit::Success()
+        }
+        case Bool::False() {
+            Exit::Failure()
+        }
+    }
+}

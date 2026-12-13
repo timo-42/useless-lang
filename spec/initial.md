@@ -121,7 +121,8 @@ Reject a bare final expression at its first token and suggest inserting
 
 [RFC 0006](../rfcs/0006-modules.md) · [Conformance cases](../tests/conformance/initial.md#modules-and-imports)
 
-Each source file under one source root defines a module. Join its relative
+Each source file under one source root defines a module, subject to the
+[standard module rule](#booleans). Join its relative
 path components with `::` after removing the file extension. Each component
 must be a valid [identifier](#source-and-formatting). Reject duplicate
 module paths.
@@ -137,3 +138,26 @@ between imports, local declarations and the built-in type at module scope.
 Reject cycles and report the module path through the cycle.
 
 Report a missing export at the imported name even when it is unused.
+
+## Booleans
+
+[RFC 0007](../rfcs/0007-bool.md) · [Conformance cases](../tests/conformance/initial.md#booleans)
+
+The standard module `std::bool` takes precedence over a source file at
+`std/bool.ul`. Select its exports with ordinary explicit imports.
+
+```text
+import std::bool::{Bool, not, equal, not_equal, xor}
+```
+
+`Bool` is a closed type with constructors `Bool::False()` and `Bool::True()`.
+The [usual type and match rules](#closed-types-and-matching) apply.
+A separately declared type with the same constructors is distinct.
+
+All four functions take and return only `Bool`. They follow the
+[ordinary call rules](#functions-and-bindings).
+
+- `not(value)` returns the opposite constructor.
+- `equal(left, right)` returns true exactly when the constructors agree.
+- `not_equal(left, right)` and `xor(left, right)` return true exactly when
+  the constructors differ.
