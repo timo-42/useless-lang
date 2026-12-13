@@ -9,4 +9,7 @@ the same programs.
 - `regression/` preserves reproductions of fixed bugs.
 
 The [initial conformance cases](conformance/initial.md) specify inputs and
-expected outcomes. The machine-readable fixture format and runner remain open.
+expected outcomes. Run valid programs as native Linux AMD64 executables and
+through a WebAssembly command host. Check each result against the expected
+status and output for [both targets](../adrs/0006-initial-targets.md).
+The machine-readable fixture format and runner remain open.

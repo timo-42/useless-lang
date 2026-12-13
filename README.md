@@ -2,11 +2,11 @@
 
 [Useless Language (ul)](adrs/0001-language-name.md) is an experiment in
 language design. The [initial specification](spec/index.md) covers the first
-executable program. The bootstrap implementation language and compilation
-target remain open.
+executable program. The [first compilation targets](adrs/0006-initial-targets.md)
+are WebAssembly and Linux AMD64. Both backends consume validated typed Core.
 
-The goal is to build a bootstrap compiler first and eventually write the
-compiler in Useless itself.
+We will write the [bootstrap compiler in Go](adrs/0007-go-bootstrap.md)
+and eventually write the compiler in Useless itself.
 
 ## Repository map
 
@@ -16,7 +16,7 @@ compiler in Useless itself.
 | [rfcs/](rfcs/index.md)           | Proposals for language changes and their rationale |
 | [adrs/](adrs/index.md)           | Records of engineering decisions                   |
 | [spec/](spec/index.md)           | Accepted language rules                            |
-| [src/bootstrap/](src/bootstrap/) | First compiler, built with an existing toolchain   |
+| [src/bootstrap/](src/bootstrap/) | First compiler, written in Go                      |
 | [src/compiler/](src/compiler/)   | Future compiler written in Useless                 |
 | [src/runtime/](src/runtime/)     | Runtime support, if needed                         |
 | [src/std/](src/std/)             | Standard library                                   |

@@ -9,8 +9,12 @@
 
 ## 2. Build the bootstrap compiler
 
-- Record the host language and compilation target in ADRs.
-- Implement the first accepted program end to end.
+- Build the [bootstrap compiler in Go](adrs/0007-go-bootstrap.md) and verify
+  that it cross-compiles for Linux AMD64.
+- Lower Useless source to [validated typed Core](adrs/0004-typed-core.md).
+- Implement the [WebAssembly and Linux AMD64 backends](adrs/0006-initial-targets.md)
+  from that same Core. Run the [first program](rfcs/0002-first-program.md)
+  on both targets and verify both exit statuses.
 - Grow the compiler alongside the specification and shared tests.
 
 ## 3. Work toward self-hosting

@@ -41,17 +41,17 @@ without numbering it. Link a later RFC or ADR back to the research.
 
 ## Compiler
 
-| Idea                                                                       | Question                                                             |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [A larger typed Core](compiler/typed-core.md)                              | When should the compiler add primitives or type abstractions?        |
-| [A reference evaluator for Core](compiler/core-experiment.md)              | Can a small canonical format make evaluation independently testable? |
-| [Reachability-driven compilation](compiler/reachability.md)                | What can a local build skip while CI still checks every declaration? |
-| [Incremental builds and artifact identity](compiler/incremental-builds.md) | When can module interfaces and cached work be reused?                |
-| [Native and WebAssembly backends](compiler/backends.md)                    | Can the compiler infer which targets support a program?              |
-| [A first-order C11 backend](compiler/c-backend.md)                         | What can a portable C bridge test before native code generation?     |
-| [Reproducible source bootstrap](compiler/bootstrap.md)                     | Can a small seed rebuild the compiler to a fixed point?              |
-| [Compiler benchmarks and regression tests](compiler/benchmarking.md)       | How can we compare cold, incremental and concurrent builds?          |
-| [Shared conformance tests](compiler/conformance.md)                        | How can we isolate the first disagreement between compiler stages?   |
+| Idea                                                                       | Question                                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [A larger typed Core](compiler/typed-core.md)                              | When should the compiler add primitives or type abstractions?                              |
+| [A reference evaluator for Core](compiler/core-experiment.md)              | Can a small canonical format make evaluation independently testable?                       |
+| [Reachability-driven compilation](compiler/reachability.md)                | What can a local build skip while CI still checks every declaration?                       |
+| [Incremental builds and artifact identity](compiler/incremental-builds.md) | When can module interfaces and cached work be reused?                                      |
+| [Native and WebAssembly backends](compiler/backends.md)                    | How could we infer compatibility for the [first targets](../adrs/0006-initial-targets.md)? |
+| [A first-order C11 backend](compiler/c-backend.md)                         | What can a portable C bridge test before native code generation?                           |
+| [Reproducible source bootstrap](compiler/bootstrap.md)                     | Can a small seed rebuild the compiler to a fixed point?                                    |
+| [Compiler benchmarks and regression tests](compiler/benchmarking.md)       | How can we compare cold, incremental and concurrent builds?                                |
+| [Shared conformance tests](compiler/conformance.md)                        | How can we isolate the first disagreement between compiler stages?                         |
 
 ## Tooling
 

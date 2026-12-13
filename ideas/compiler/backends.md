@@ -2,6 +2,10 @@
 
 Status — Idea
 
+[ADR 0006](../../adrs/0006-initial-targets.md) selects WebAssembly and
+Linux AMD64 as the first targets. The host profiles, JavaScript bindings
+and compatibility inference below remain exploratory.
+
 Can the compiler infer which targets support a program?
 
 Useless could have two production code-generation backends:
@@ -16,9 +20,7 @@ validated typed Core
 
 The native backend targets operating-system object and executable formats. The
 WebAssembly backend targets Node, Bun, and browsers through generated,
-versioned JavaScript helpers. The existing experimental Core-to-C11 path remains
-a bring-up and differential-testing bridge; it is not a third long-term
-production backend.
+versioned JavaScript helpers. The [Core-to-C11 experiment](c-backend.md) could help compare backend results.
 
 Library authors should not maintain a redundant list of compatible backends and
 hosts. Compatibility is inferred transitively from a small set of explicit host
@@ -49,7 +51,7 @@ The registry independently builds and verifies the inferred matrix.
 - Making all Useless libraries target the lowest common denominator of Wasm.
 - Assuming a C library is available in Wasm because its API performs no
   syscalls.
-- Treating a successful compiler as evidence that runtime behavior was tested.
+- Treating successful compilation as evidence that runtime behavior was tested.
 - Requiring generated JavaScript for native applications.
 - Defining JavaScript object behavior as the language's canonical semantics.
 
