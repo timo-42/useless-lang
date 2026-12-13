@@ -53,6 +53,7 @@ operations it requires.
 
 ## References
 
+- [Core guide and JSON notation](../docs/core/README.md)
 - [Design goals](0003-language-design-goals.md)
 - [Functions](../rfcs/0004-functions.md)
 - [Closed types](../rfcs/0005-closed-types.md)

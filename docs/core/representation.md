@@ -1,0 +1,68 @@
+# Representation
+
+[Core guide](README.md) · [Worked examples](examples.md)
+
+A Core S-expression is a JSON array with a string tag at index zero.
+The tag fixes the number and order of the remaining elements. A repeated
+slot holds a plain JSON array, including `[]` for zero items. This keeps
+the size of each tagged form fixed even when a call has many arguments.
+
+For example, the second operand of `Call` is a list of expressions.
+
+```json
+["Call", "choose", [
+  ["Variable", "left"],
+  ["Construct", "Exit::Failure", []]
+]]
+```
+
+Strings in identity positions designate resolved declarations. The examples
+use readable labels such as `checks::passed` to distinguish declarations
+from different modules. Each reference uses the same label as its definition.
+A compiler can store indices or handles internally. Local labels refer to
+binders in the enclosing function, let or branch.
+
+## Shapes
+
+In the grammar below, quoted tags are literal JSON strings. Lowercase names
+stand for slots. An identity is a nonempty JSON string. `list(x)` means a
+JSON array of zero or more values of shape `x`. Whitespace is insignificant.
+
+```text
+program     = ["Program", entry, list(type), list(function)]
+type        = ["Type", typeId, list(constructor)]
+constructor = ["Constructor", constructorId, list(field)]
+field       = ["Field", fieldId, typeId]
+function    = ["Function", functionId, list(parameter), typeId, expr]
+parameter   = ["Parameter", localId, typeId]
+
+expr        = ["Variable", localId]
+            | ["Call", functionId, list(expr)]
+            | ["Let", localId, expr, expr]
+            | ["Construct", constructorId, list(expr)]
+            | ["Match", expr, list(branch)]
+branch      = ["Branch", constructorId, list(localId), expr]
+```
+
+Every slot ending in `Id` is an identity. The entry is the function
+identity of the entry file's `main`. The program's type list contains
+user declarations. The built-in `Exit` and its constructors are always
+available. A `Constructor` declares fields. A `Construct` supplies expressions
+in that field order. Only the five alternatives under `expr` evaluate.
+
+Parameter and result types are explicit. A let binder gets its type from
+the initializer, and a branch binder gets its type from the corresponding
+field. The [validator](validation.md) can therefore derive every expression
+type from the tree and its declarations.
+
+## Reading JSON
+
+A JSON reader handles delimiters, escaping and lists. A Core reader still
+has to check tags, arities and slot shapes. For example, omitting the field
+list in `["Construct", "Exit::Success"]` breaks the shape. In contrast,
+`["Construct", "Exit::Missing", []]` has the right shape and fails during
+declaration lookup. Keeping these errors separate makes negative tests useful.
+
+The [entry fixtures](../../tests/ir/README.md) use a flat JSON object per
+line for the current subset. The object carries the test name and expected
+outcome alongside the inputs. Neither belongs in a Core program.

@@ -12,6 +12,10 @@ the repository root with the following command.
 
 ## Entry functions
 
+The [Core guide](../../docs/core/representation.md) shows full programs
+as JSON S-expressions. The entry suite flattens the single function into
+one object and adds the expected validation outcome.
+
 [entry.jsonl](entry.jsonl) contains one JSON object per line. Each object
 describes a single function whose body constructs a value with no fields.
 
