@@ -1,10 +1,9 @@
 # Bootstrap compiler
 
 The [Go bootstrap compiler](../../adrs/0007-go-bootstrap.md) implements
-[the first program](../../rfcs/0002-first-program.md). It accepts a single
-file containing one optionally public `main` function returning
-`Exit::Success()` or `Exit::Failure()`. Bindings, calls to helpers, user
-types, matches, imports and formatting remain future work.
+the [initial language](../../spec/initial.md), including functions, bindings,
+closed types, matches and explicit file imports. Formatting remains future
+work.
 
 ## Build and run
 
@@ -37,6 +36,22 @@ Compile [the failure case](../../tests/frontend/failure.ul) instead to
 observe status 1. Check compilation succeeded before running an output.
 Failed compilation leaves any previous artifact in place.
 
+## Compile a program with imports
+
+The entry file's directory is the source root. An import such as
+`import checks::result::{passed}` loads `checks/result.ul` from that root
+and selects its public declaration `passed`. The same root applies to
+imports in every dependency.
+
+```sh
+"$out/ul" compiler --target wasm examples/modules/main.ul -o "$out/modules.wasm"
+node tools/run-wasm.mjs "$out/modules.wasm"
+```
+
+See the [entry file](../../examples/modules/main.ul) and its
+[dependency](../../examples/modules/checks/result.ul). The example exits
+with status 0.
+
 ## Diagnostics
 
 The compiler exits with 0 on success, 1 for invalid source and 2 for usage,
@@ -60,7 +75,9 @@ Run the [shared cases](../../tests/README.md) with Node on PATH.
 (cd src/bootstrap && CGO_ENABLED=0 go test -count=1 -v ./...)
 ```
 
-The frontend lexes and parses source, checks the signature and resolves
-the constructor. Both [emitters](../../adrs/0008-entry-artifacts.md) consume
-[validated Core](../../adrs/0004-typed-core.md). Compilation uses only the
-Go standard library.
+The frontend parses each imported file, resolves declarations and checks
+types and cycles across the reachable modules. It evaluates the pure,
+acyclic entry at compile time and lowers its result to a single `Exit`
+constructor. Both [emitters](../../adrs/0008-entry-artifacts.md) consume
+that [validated Core](../../adrs/0004-typed-core.md). Compilation uses only
+the Go standard library.

@@ -71,7 +71,7 @@ func run(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	main, d := frontend.Lower(filepath.Base(o.input), string(source))
+	main, d := frontend.LowerModules(filepath.Base(o.input), string(source), os.DirFS(filepath.Dir(o.input)))
 	if d != nil {
 		if o.diagnostics == "jsonl" {
 			json.NewEncoder(stderr).Encode(d)

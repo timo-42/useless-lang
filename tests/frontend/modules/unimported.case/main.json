@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#modules-and-imports",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "unknown_function",
+      "at": "passed"
+    }
+  ]
+}

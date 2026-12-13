@@ -1,0 +1,6 @@
+import checks::other::{passed}
+import checks::result::{passed}
+
+function main() -> Exit {
+    return Exit::Success()
+}

@@ -1,0 +1,11 @@
+{
+  "spec": "spec/initial.md#modules-and-imports",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "import_cycle",
+      "at": "main",
+      "path": "checks/result.ul"
+    }
+  ]
+}

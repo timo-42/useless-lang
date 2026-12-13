@@ -1,0 +1,10 @@
+{
+  "spec": "spec/initial.md#modules-and-imports",
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "missing_export",
+      "at": "failed"
+    }
+  ]
+}

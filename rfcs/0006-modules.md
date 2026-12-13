@@ -1,6 +1,6 @@
 # RFC 0006 — File modules and explicit imports
 
-Status — Accepted
+Status — Implemented
 
 ## Motivation and examples
 
@@ -71,5 +71,5 @@ still needs a convention for selecting the source root.
 
 - [x] [Specify modules and imports](../spec/initial.md#modules-and-imports)
 - [x] [Add positive and negative conformance cases](../tests/conformance/initial.md#modules-and-imports)
-- [ ] Implement and test affected stages
-- [ ] Update examples and documentation
+- [x] [Implement and test the bootstrap frontend](../src/bootstrap/README.md#tests)
+- [x] [Document and demonstrate imports](../src/bootstrap/README.md#compile-a-program-with-imports)

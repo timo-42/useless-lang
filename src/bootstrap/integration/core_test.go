@@ -108,7 +108,7 @@ func TestFrontend(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(filepath.Base(c.source), func(t *testing.T) {
-			got, d := frontend.Lower(filepath.Base(c.source), string(read(t, c.source)))
+			got, d := frontend.LowerModules(filepath.Base(c.source), string(read(t, c.source)), os.DirFS(filepath.Dir(c.source)))
 			if !*c.Compile {
 				if d == nil || d.Code != c.Diagnostics[0].Code {
 					t.Fatalf("expected %s, got %+v", c.Diagnostics[0].Code, d)

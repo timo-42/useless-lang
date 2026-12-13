@@ -1,0 +1,11 @@
+import checks::wrapper::{wrap}
+
+public type Check {
+    Completed(result: Exit)
+    Skipped()
+}
+
+public function completed(result: Exit) -> Check {
+    let checked = wrap(result)
+    return Check::Completed(checked)
+}

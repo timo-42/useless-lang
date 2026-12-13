@@ -113,7 +113,7 @@ function main() -> Exit {
 
 ## Modules and imports
 
-[Module rules](../../spec/initial.md#modules-and-imports)
+[Module rules](../../spec/initial.md#modules-and-imports) · [Executable cases](../frontend/modules/)
 
 Place this helper in `checks/result`.
 

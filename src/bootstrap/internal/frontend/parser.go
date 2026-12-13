@@ -1,11 +1,58 @@
 package frontend
 
-// The first source subset has one function and a nullary constructor call.
+type parameter struct {
+	name, kind token
+}
+
+type declaration struct {
+	name     token
+	public   bool
+	function *function
+	variants []variant
+}
+
+type variant struct {
+	name   token
+	fields []parameter
+}
+
 type function struct {
-	name               token
-	params             int
-	result             token
+	params []parameter
+	result token
+	body   block
+}
+
+type block struct {
+	bindings []binding
+	result   *expression
+}
+
+type binding struct {
+	name  token
+	value *expression
+}
+
+type expression struct {
+	name, constructor token
+	args              []*expression
+	call              bool
+	subject           *expression
+	branches          []branch
+}
+
+type branch struct {
 	owner, constructor token
+	names              []token
+	body               block
+}
+
+type selection struct {
+	path, names []token
+}
+
+type syntax struct {
+	imports      []selection
+	declarations []declaration
 }
 
 type parser struct {
@@ -35,51 +82,154 @@ func (p *parser) name() token {
 		return token{}
 	}
 	t := p.peek()
-	switch t.text {
-	case "function", "let", "return", "type", "match", "case", "import", "public":
-	default:
-		if len(t.text) > 0 && letter(t.text[0]) {
-			p.tokens = p.tokens[1:]
-			return t
-		}
+	if identifier(t.text) {
+		p.tokens = p.tokens[1:]
+		return t
 	}
 	p.err = t.problem("parse", "expected_name", "expected an identifier")
 	return token{}
 }
 
-func parse(tokens []token) (function, *Diagnostic) {
+func identifier(name string) bool {
+	switch name {
+	case "function", "let", "return", "type", "match", "case", "import", "public":
+		return false
+	}
+	if len(name) == 0 || !letter(name[0]) {
+		return false
+	}
+	for i := 1; i < len(name); i++ {
+		b := name[i]
+		if !letter(b) && b != '_' && (b < '0' || b > '9') {
+			return false
+		}
+	}
+	return true
+}
+
+func parse(tokens []token) (syntax, *Diagnostic) {
 	p := parser{tokens: tokens}
-	var f function
-	p.accept("public")
-	p.expect("function")
-	f.name = p.name()
+	var file syntax
+	for p.accept("import") {
+		imp := selection{path: []token{p.name()}}
+		p.expect("::")
+		for p.err == nil && !p.accept("{") {
+			imp.path = append(imp.path, p.name())
+			p.expect("::")
+		}
+		imp.names = p.names()
+		p.expect("}")
+		file.imports = append(file.imports, imp)
+	}
+	for p.err == nil && p.peek().text != "" {
+		d := declaration{public: p.accept("public")}
+		switch {
+		case p.accept("function"):
+			d.name = p.name()
+			params := p.parameters()
+			p.expect("->")
+			result := p.name()
+			d.function = &function{params, result, p.block(true)}
+		case p.accept("type"):
+			d.name = p.name()
+			p.expect("{")
+			for {
+				d.variants = append(d.variants, variant{p.name(), p.parameters()})
+				if p.err != nil || p.accept("}") {
+					break
+				}
+			}
+		default:
+			p.err = p.peek().problem("parse", "trailing_input", "expected a function or type declaration")
+		}
+		file.declarations = append(file.declarations, d)
+	}
+	return file, p.err
+}
+
+func (p *parser) names() []token {
+	names := []token{p.name()}
+	for p.accept(",") {
+		names = append(names, p.name())
+	}
+	return names
+}
+
+func (p *parser) parameters() []parameter {
 	p.expect("(")
+	var params []parameter
 	if !p.accept(")") {
 		for {
-			p.name()
+			name := p.name()
 			p.expect(":")
-			p.name()
-			f.params++
+			params = append(params, parameter{name, p.name()})
 			if !p.accept(",") {
 				break
 			}
 		}
 		p.expect(")")
 	}
-	p.expect("->")
-	f.result = p.name()
+	return params
+}
+
+func (p *parser) block(returnRequired bool) block {
 	p.expect("{")
-	if p.err == nil && !p.accept("return") {
-		return f, p.peek().problem("parse", "missing_return", "insert return before the result expression")
+	var b block
+	for p.accept("let") {
+		name := p.name()
+		p.expect("=")
+		b.bindings = append(b.bindings, binding{name, p.expression()})
 	}
-	f.owner = p.name()
-	p.expect("::")
-	f.constructor = p.name()
-	p.expect("(")
-	p.expect(")")
+	if returnRequired && p.err == nil && !p.accept("return") {
+		p.err = p.peek().problem("parse", "missing_return", "insert return before the result expression")
+	}
+	b.result = p.expression()
 	p.expect("}")
-	if p.err == nil && p.peek().text != "" {
-		return f, p.peek().problem("parse", "trailing_input", "expected end of file after the entry function")
+	return b
+}
+
+func (p *parser) expression() *expression {
+	if start := p.peek(); p.accept("match") {
+		e := &expression{name: start, subject: p.expression()}
+		p.expect("{")
+		for {
+			p.expect("case")
+			b := branch{owner: p.name()}
+			p.expect("::")
+			b.constructor = p.name()
+			p.expect("(")
+			if !p.accept(")") {
+				b.names = p.names()
+				p.expect(")")
+			}
+			b.body = p.block(false)
+			e.branches = append(e.branches, b)
+			if p.err != nil || p.accept("}") {
+				break
+			}
+		}
+		return e
 	}
-	return f, p.err
+	e := &expression{name: p.name()}
+	if p.accept("::") {
+		e.constructor = p.name()
+		p.expect("(")
+		e.call = true
+	} else {
+		e.call = p.accept("(")
+	}
+	if e.call && !p.accept(")") {
+		if p.peek().text == "}" || p.peek().text == "" {
+			p.expect(")")
+			return e
+		}
+		for {
+			e.args = append(e.args, p.expression())
+			if !p.accept(",") {
+				break
+			}
+		}
+		p.expect(")")
+	}
+	return e
 }
