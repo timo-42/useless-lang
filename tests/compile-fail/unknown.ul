@@ -1,0 +1,4 @@
+// café
+function main() -> Exit {
+    return Exit::Unknown()
+}

@@ -29,7 +29,7 @@ Use **Useless** for short in prose.
 
 Existing references to Useless still work. The repository keeps the name
 `useless-lang`. [ADR 0002](0002-suite-cli.md) defines the compiler command.
-The source file extension remains open.
+[ADR 0008](0008-entry-artifacts.md) selects the `.ul` source extension.
 
 ## References
 
