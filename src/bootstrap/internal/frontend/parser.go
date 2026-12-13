@@ -149,6 +149,7 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 				d.name = p.exportName()
 			} else {
 				d.name = p.name()
+				d.typeParams = p.typeParameters()
 			}
 			params := p.parameters()
 			p.expect("->")
@@ -320,19 +321,18 @@ func (p *parser) primary() *expression {
 	e := &expression{transform: p.accept("transform")}
 	if e.transform {
 		e.name = p.exportName()
+	} else {
+		e.name = p.name()
+	}
+	e.typeArgs = p.typeArguments()
+	if !e.transform && p.accept("::") {
+		e.constructor = p.name()
+	}
+	if e.transform || e.constructor.text != "" || len(e.typeArgs) > 0 {
 		p.expect("(")
 		e.call = true
 	} else {
-		e.name = p.name()
-		e.typeArgs = p.typeArguments()
-		if len(e.typeArgs) > 0 || p.peek().text == "::" {
-			p.expect("::")
-			e.constructor = p.name()
-			p.expect("(")
-			e.call = true
-		} else {
-			e.call = p.accept("(")
-		}
+		e.call = p.accept("(")
 	}
 	if e.call && !p.accept(")") {
 		if p.peek().text == "}" || p.peek().text == "" {

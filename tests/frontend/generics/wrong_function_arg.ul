@@ -1,0 +1,9 @@
+import std::option::{Option, unwrap_or}
+
+function identity[T](value: T) -> T {
+    return value
+}
+
+function main() -> Exit {
+    return identity[Exit](Option[Exit]::None())
+}

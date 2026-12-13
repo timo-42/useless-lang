@@ -1,0 +1,7 @@
+function same[T, T]() -> Exit {
+    return Exit::Success()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

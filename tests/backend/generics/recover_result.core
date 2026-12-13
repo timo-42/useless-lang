@@ -1,0 +1,19 @@
+["Program", "main", [
+  ["Type", "recover_result::Problem", [
+    ["Constructor", "recover_result::Problem::Missing", []]
+  ]],
+  ["Type", "std::result::Result[Exit,recover_result::Problem]", [
+    ["Constructor", "std::result::Result[Exit,recover_result::Problem]::Ok", [["Field", "value", "Exit"]]],
+    ["Constructor", "std::result::Result[Exit,recover_result::Problem]::Err", [["Field", "error", "recover_result::Problem"]]]
+  ]]
+], [
+  ["Function", "main", [], "Exit",
+    ["Let", "value", ["Construct", "Exit::Success", []],
+      ["Let", "missing", ["Construct", "std::result::Result[Exit,recover_result::Problem]::Err", [
+        ["Construct", "recover_result::Problem::Missing", []]
+      ]],
+        ["Match", ["Variable", "missing"], [
+          ["Branch", "std::result::Result[Exit,recover_result::Problem]::Ok", ["value$1"], ["Variable", "value$1"]],
+          ["Branch", "std::result::Result[Exit,recover_result::Problem]::Err", ["error$1"], ["Variable", "value"]]
+        ]]]]]
+]]

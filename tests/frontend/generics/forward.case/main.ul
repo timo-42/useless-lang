@@ -1,0 +1,8 @@
+import std::option::{Option, unwrap_or}
+import helpers::{wrap, nested}
+
+function main() -> Exit {
+    let outer = nested[Exit](Exit::Success())
+    let inner = transform unwrap_or[Option[Exit]](outer, wrap[Exit](Exit::Failure()))
+    return transform unwrap_or[Exit](inner, Exit::Failure())
+}

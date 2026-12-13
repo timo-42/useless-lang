@@ -7,9 +7,9 @@ import (
 	"github.com/timo-42/useless-lang/src/bootstrap/internal/core"
 )
 
-// Concrete applications follow ordinary types in first-use order. Process
-// the queue as it grows because a field may require another application.
-type concreteTypes struct {
+// Concrete applications follow ordinary declarations in first-use order. Process
+// the queue as it grows because fields and bodies can require more applications.
+type concreteInstances struct {
 	names map[*symbol]string
 	queue []*symbol
 	bytes int
@@ -29,29 +29,29 @@ func (c *checker) id(s *symbol) string {
 	if s.origin == nil {
 		return name
 	}
-	types := &c.concrete
-	if id, ok := types.names[s]; ok {
+	instances := &c.concrete
+	if id, ok := instances.names[s]; ok {
 		return id
 	}
 	// Nested field substitutions can double the size of an identity at each
 	// level even when the source declaration graph is acyclic.
 	const maxIdentityBytes = 1 << 20
-	types.bytes += len(name) + 1 // Opening bracket, then a comma or closing bracket per argument.
+	instances.bytes += len(name) + 1 // Opening bracket, then a comma or closing bracket per argument.
 	args := make([]string, len(s.arguments))
 	for i, a := range s.arguments {
 		args[i] = c.id(a)
-		if types.err != nil {
+		if instances.err != nil {
 			return ""
 		}
-		types.bytes += len(args[i]) + 1
-		if types.bytes > maxIdentityBytes {
-			types.err = s.module.problem(s.name, "expansion_limit", "generic type identities exceed compiler limit")
+		instances.bytes += len(args[i]) + 1
+		if instances.bytes > maxIdentityBytes {
+			instances.err = s.module.problem(s.name, "expansion_limit", "generic identities exceed compiler limit")
 			return ""
 		}
 	}
 	id := name + "[" + strings.Join(args, ",") + "]"
-	types.names[s] = id
-	types.queue = append(types.queue, s)
+	instances.names[s] = id
+	instances.queue = append(instances.queue, s)
 	return id
 }
 
@@ -68,6 +68,24 @@ func (c *checker) lowerType(s *symbol) core.Type {
 	return t
 }
 
+func (c *checker) lowerDeclaration(p *core.Program, s *symbol) *Diagnostic {
+	if s.function == nil {
+		p.Types = append(p.Types, c.lowerType(s))
+		return c.concrete.err
+	}
+	f := core.Function{Name: c.id(s), Result: c.id(s.result)}
+	for i, param := range s.function.params {
+		f.Parameters = append(f.Parameters, core.Parameter{Name: param.name.text, Type: c.id(s.signature[i])})
+	}
+	l := lowerer{checker: c}
+	f.Body = l.block(&environment{owner: s}, s.function.body)
+	if l.err != nil {
+		return l.err
+	}
+	p.Functions = append(p.Functions, f)
+	return c.concrete.err
+}
+
 func (c *checker) lower(modules []*module) (core.Program, *Diagnostic) {
 	c.concrete.names = make(map[*symbol]string)
 	p := core.Program{Entry: "main"}
@@ -76,27 +94,15 @@ func (c *checker) lower(modules []*module) (core.Program, *Diagnostic) {
 			if s.transform || len(s.typeParams) > 0 {
 				continue
 			}
-			if s.function == nil {
-				p.Types = append(p.Types, c.lowerType(s))
-				continue
+			if d := c.lowerDeclaration(&p, s); d != nil {
+				return core.Program{}, d
 			}
-			f := core.Function{Name: c.id(s), Result: c.id(s.result)}
-			for i, param := range s.function.params {
-				f.Parameters = append(f.Parameters, core.Parameter{Name: param.name.text, Type: c.id(s.signature[i])})
-			}
-			l := lowerer{checker: c}
-			f.Body = l.block(&environment{module: m}, s.function.body)
-			if l.err != nil {
-				return core.Program{}, l.err
-			}
-			p.Functions = append(p.Functions, f)
 		}
 	}
-	for i := 0; i < len(c.concrete.queue) && c.concrete.err == nil; i++ {
-		p.Types = append(p.Types, c.lowerType(c.concrete.queue[i]))
-	}
-	if c.concrete.err != nil {
-		return core.Program{}, c.concrete.err
+	for i := 0; i < len(c.concrete.queue); i++ {
+		if d := c.lowerDeclaration(&p, c.concrete.queue[i]); d != nil {
+			return core.Program{}, d
+		}
 	}
 	return p, nil
 }
@@ -104,7 +110,7 @@ func (c *checker) lower(modules []*module) (core.Program, *Diagnostic) {
 // A transform argument keeps its caller's module and lexical bindings.
 // Revisit its syntax on each use, inside the branch that needs the value.
 type environment struct {
-	module    *module
+	owner     *symbol
 	suffix    string
 	caller    *environment
 	arguments map[string]*expression
@@ -153,20 +159,28 @@ func (l *lowerer) expr(env *environment, e *expression) core.Expr {
 		l.work++
 		if l.work > maxExpansionWork || l.active > maxExpansionDepth {
 			l.err = l.origin.problem(l.invocation, "expansion_limit", "transform expansion exceeds compiler limit")
-			l.err.Details["expanded_in"] = env.module.file
+			l.err.Details["expanded_in"] = env.owner.module.file
 			return nil
 		}
 	}
+	if !e.call && e.subject == nil {
+		if arg := env.arguments[e.name.text]; arg != nil {
+			return l.expr(env.caller, arg)
+		}
+		return core.Variable{Name: e.name.text + env.suffix}
+	}
+	// A template's nested calls use its type arguments. Arguments above
+	// re-enter their own environment, including the caller's type bindings.
+	target := env.owner.substitute(l.resolved[e])
 	if e.transform {
 		if l.active == 0 {
-			l.origin, l.invocation = env.module, e.name
+			l.origin, l.invocation = env.owner.module, e.name
 		}
-		target := l.resolved[e]
 		l.serial++
 		// $ cannot occur in a source identifier. Each invocation gets its
 		// own namespace for both let bindings and pattern variables.
 		child := &environment{
-			module:    target.module,
+			owner:     target,
 			suffix:    "$" + strconv.Itoa(l.serial),
 			caller:    env,
 			arguments: make(map[string]*expression),
@@ -185,19 +199,13 @@ func (l *lowerer) expr(env *environment, e *expression) core.Expr {
 			if l.err != nil {
 				return nil
 			}
-			branch := core.Branch{Constructor: l.id(l.resolved[e]) + "::" + b.constructor.text, Body: l.block(env, b.body)}
+			branch := core.Branch{Constructor: l.id(target) + "::" + b.constructor.text, Body: l.block(env, b.body)}
 			for _, name := range b.names {
 				branch.Names = append(branch.Names, name.text+env.suffix)
 			}
 			match.Branches = append(match.Branches, branch)
 		}
 		return match
-	}
-	if !e.call {
-		if arg := env.arguments[e.name.text]; arg != nil {
-			return l.expr(env.caller, arg)
-		}
-		return core.Variable{Name: e.name.text + env.suffix}
 	}
 	var args []core.Expr
 	for _, arg := range e.args {
@@ -207,7 +215,7 @@ func (l *lowerer) expr(env *environment, e *expression) core.Expr {
 		}
 	}
 	if e.constructor.text != "" {
-		return core.Construct{Constructor: l.id(l.resolved[e]) + "::" + e.constructor.text, Fields: args}
+		return core.Construct{Constructor: l.id(target) + "::" + e.constructor.text, Fields: args}
 	}
-	return core.Call{Function: l.id(l.resolved[e]), Arguments: args}
+	return core.Call{Function: l.id(target), Arguments: args}
 }

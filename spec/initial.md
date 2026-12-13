@@ -46,22 +46,23 @@ file        = { import } { [ "public" ] ( function | transform | type ) }
 import      = "import" name { "::" name } "::" "{" export { "," export } "}"
 export      = name | "and" | "or"
 names       = name { "," name }
-function    = "function" name signature body
-transform   = ( "transform" name | "infix" "transform" export ) signature body
+function    = "function" name [ typeParams ] signature body
+transform   = ( "transform" name [ typeParams ] | "infix" "transform" export ) signature body
 signature   = "(" [ parameters ] ")" "->" typeRef
 parameters  = parameter { "," parameter }
 parameter   = name ":" typeRef
 typeRef     = name [ typeArgs ]
 typeArgs    = "[" typeRef { "," typeRef } "]"
-type        = "type" name [ "[" names "]" ] "{" constructor { constructor } "}"
+typeParams  = "[" names "]"
+type        = "type" name [ typeParams ] "{" constructor { constructor } "}"
 constructor = name "(" [ parameters ] ")"
 body        = "{" { binding } "return" expression "}"
 binding     = "let" name "=" expression
 block       = "{" { binding } expression "}"
 expression  = conjunction { "or" conjunction }
 conjunction = primary { "and" primary }
-primary     = name | name arguments | typeRef "::" name arguments | match | conditional
-            | "transform" export arguments | "(" expression ")"
+primary     = name | name [ typeArgs ] arguments | typeRef "::" name arguments | match | conditional
+            | "transform" export [ typeArgs ] arguments | "(" expression ")"
 conditional = "if" expression block "else" ( block | conditional )
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name
@@ -145,7 +146,7 @@ Reject a bare final expression at its first token and suggest inserting
   `Option::None()`. The subject fixes the arguments and field bindings.
   Apply the usual [exhaustiveness rules](#closed-types-and-matching).
 - Functions and transforms can use concrete applied types in signatures
-  and bodies. Only type declarations introduce type parameters.
+  and bodies. They may also declare [their own parameters](#generic-functions-and-transforms).
 - The bundled [std::option](../src/std/option.ul) defines `Option[T]`
   with `None()` and `Some(value: T)`. The bundled
   [std::result](../src/std/result.ul) defines `Result[T, E]` with
@@ -223,7 +224,7 @@ Declare a typed expression template with `transform` in place of
 `function`. Apply the same signature, visibility, body, binding and
 cycle checks as for functions. Only a function can be the entry point.
 Import public transforms explicitly from other files. Invoke a transform
-with `transform name(arguments)`. Reject ordinary calls to transforms
+with `transform name(arguments)` or [explicit type arguments](#generic-functions-and-transforms). Reject ordinary calls to transforms
 and marked calls to functions at the called name.
 
 Check every argument against its parameter type, including unused
@@ -253,3 +254,32 @@ and return the right operand only when the left is `Bool::True()`.
 For `or`, do so only when the left is `Bool::False()`. Otherwise the result
 equals the left operand. Both operators associate to the left. `and` binds
 more tightly than `or`. Parentheses can group any expression.
+
+## Generic functions and transforms
+
+[RFC 0011](../rfcs/0011-generic-functions-and-transforms.md) · [Conformance cases](../tests/conformance/initial.md#generic-functions-and-transforms)
+
+Functions and prefix transforms may declare ordered type parameters
+after the name. Use the same [name and visibility rules](#generic-data-types)
+as for data types. The parameters are in scope in the signature and body.
+The entry function and infix transforms cannot have type parameters.
+
+Check the body even if there are no calls. Treat each parameter as a
+distinct opaque type. It may be bound, returned, passed to another
+declaration or used inside a type such as `Option[T]`. A match may
+inspect the known constructors of `Option[T]` and bind a payload of type
+`T`. It cannot inspect an unconstrained `T` directly. Check cycles between
+declarations even when a recursive call changes the type arguments.
+
+Supply every type argument explicitly, as in `identity[Exit](value)`
+and `transform unwrap_or[Exit](option, fallback)`. Substitute arguments
+in declaration order throughout the signature. Check every value argument
+against that signature, including skipped arguments. The resulting type
+is the substituted return type. Type arguments are never runtime values.
+
+Preserve [eager function evaluation](#functions-and-bindings) and
+[hygienic transform expansion](#expression-transforms). A substituted
+expression retains the caller's type bindings as well as its local names.
+The bundled [std::option](../src/std/option.ul) exports
+`transform unwrap_or[T](option: Option[T], fallback: T) -> T`.
+It evaluates the option once and evaluates the fallback only for `None()`.

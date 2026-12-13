@@ -44,7 +44,8 @@ programs that do not import or declare generic data types.
 
 Inference would require rules for payload-free constructors. Explicit
 arguments make the first implementation local to each type use.
-[Generic functions, constraints and specialization](../ideas/language/generics.md)
+[RFC 0011](0011-generic-functions-and-transforms.md) adds generic functions and transforms.
+[Constraints and specialization](../ideas/language/generics.md)
 and [compile-time selection](../ideas/language/comptime.md) remain open.
 This decision leaves the existing rule against recursive layouts in place.
 

@@ -92,3 +92,19 @@ Nested substitutions can double the length of a type name at each step.
 The bootstrap compiler limits the combined size of distinct applied type
 identities to 1 MiB per program. It reports `expansion_limit` at the
 declaration whose application exceeds that budget.
+
+## Generic functions and transforms
+
+After checking a generic body with abstract parameters, lower only
+the concrete applications that occur in emitted code. Use the same
+queue and 1 MiB identity budget as for [data types](#generic-data-types).
+Visit call arguments before recording the target. For each new function
+identity, substitute its type arguments in the result, parameters and
+body. Reuse that function on subsequent calls. The [imported example](../../tests/backend/generics/forward.core)
+uses `helpers::wrap[Exit]` twice and defines it once.
+
+Expand a transform in its defining module with the invocation's type
+bindings. When expanding an argument, restore the caller's type bindings
+and local names. The [defaults tree](../../tests/backend/generics/defaults.core)
+contains a call to `defaults::eager[Exit]`. The transform becomes a match
+with the recovery call in the `None` branch.

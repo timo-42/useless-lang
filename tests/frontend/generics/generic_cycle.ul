@@ -1,0 +1,9 @@
+import std::option::{Option, unwrap_or}
+
+function again[T](value: T) -> Exit {
+    return again[Option[T]](Option[T]::Some(value))
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

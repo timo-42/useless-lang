@@ -1,0 +1,28 @@
+["Program", "main", [
+  ["Type", "std::option::Option[Exit]", [
+    ["Constructor", "std::option::Option[Exit]::None", []],
+    ["Constructor", "std::option::Option[Exit]::Some", [["Field", "value", "Exit"]]]
+  ]],
+  ["Type", "std::option::Option[std::option::Option[Exit]]", [
+    ["Constructor", "std::option::Option[std::option::Option[Exit]]::None", []],
+    ["Constructor", "std::option::Option[std::option::Option[Exit]]::Some", [["Field", "value", "std::option::Option[Exit]"]]]
+  ]]
+], [
+  ["Function", "main", [], "Exit",
+    ["Let", "outer", ["Call", "helpers::nested[Exit]", [["Construct", "Exit::Success", []]]],
+      ["Let", "inner",
+        ["Match", ["Variable", "outer"], [
+          ["Branch", "std::option::Option[std::option::Option[Exit]]::Some", ["value$1"], ["Variable", "value$1"]],
+          ["Branch", "std::option::Option[std::option::Option[Exit]]::None", [], ["Call", "helpers::wrap[Exit]", [["Construct", "Exit::Failure", []]]]]
+        ]],
+        ["Match", ["Variable", "inner"], [
+          ["Branch", "std::option::Option[Exit]::Some", ["value$2"], ["Variable", "value$2"]],
+          ["Branch", "std::option::Option[Exit]::None", [], ["Construct", "Exit::Failure", []]]
+        ]]]]],
+  ["Function", "helpers::nested[Exit]", [["Parameter", "value", "Exit"]], "std::option::Option[std::option::Option[Exit]]",
+    ["Call", "helpers::wrap[std::option::Option[Exit]]", [["Call", "helpers::wrap[Exit]", [["Variable", "value"]]]]]],
+  ["Function", "helpers::wrap[Exit]", [["Parameter", "value", "Exit"]], "std::option::Option[Exit]",
+    ["Construct", "std::option::Option[Exit]::Some", [["Variable", "value"]]]],
+  ["Function", "helpers::wrap[std::option::Option[Exit]]", [["Parameter", "value", "std::option::Option[Exit]"]], "std::option::Option[std::option::Option[Exit]]",
+    ["Construct", "std::option::Option[std::option::Option[Exit]]::Some", [["Variable", "value"]]]]
+]]

@@ -1,0 +1,5 @@
+import std::option::{Option, unwrap_or}
+
+function main() -> Exit {
+    return transform unwrap_or[Exit](Option[Exit]::None(), Exit::Failure())
+}

@@ -2,3 +2,14 @@ public type Option[T] {
     None()
     Some(value: T)
 }
+
+public transform unwrap_or[T](option: Option[T], fallback: T) -> T {
+    return match option {
+        case Option::Some(value) {
+            value
+        }
+        case Option::None() {
+            fallback
+        }
+    }
+}

@@ -3,7 +3,8 @@
 Status — Idea
 
 [RFC 0010](../../rfcs/0010-generic-data-types.md) implements explicit type
-arguments for closed data types. The broader design below remains exploratory.
+arguments for closed data types. [RFC 0011](../../rfcs/0011-generic-functions-and-transforms.md)
+extends them to functions and transforms. The broader design below remains exploratory.
 
 Can a generic body be checked once and specialized selectively?
 

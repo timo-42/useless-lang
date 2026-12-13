@@ -1,0 +1,17 @@
+import std::option::{Option, unwrap_or}
+
+function recover() -> Exit {
+    return Exit::Failure()
+}
+
+function eager[T](option: Option[T], fallback: T) -> T {
+    return transform unwrap_or[T](option, fallback)
+}
+
+function main() -> Exit {
+    let present = Option[Exit]::Some(Exit::Success())
+    // The function receives the result of recover() even for Some.
+    let value = eager[Exit](present, recover())
+    // The transform evaluates recover() only for None.
+    return transform unwrap_or[Exit](Option[Exit]::Some(value), recover())
+}
