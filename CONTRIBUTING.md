@@ -19,6 +19,17 @@ underscores) with a single `_`, and append `.yml` or `.yaml`. For example,
 
 Run `pre-commit run --all-files` to check the entire repository.
 
+## Capture an idea
+
+Add an unnumbered Markdown file named for the topic in the relevant subdirectory of `ideas/` and link it
+from the [ideas index](ideas/index.md). A question and an example are enough.
+Competing designs can coexist. Ideas have no required template, approval
+process or deadline.
+
+When a specific choice is ready for discussion, open an RFC for language
+behavior or an ADR for implementation choices. Link the note and the new
+record to each other. Keep the note for alternatives and research.
+
 ## Propose a language feature
 
 1. Copy the [RFC template](rfcs/0000-template.md) to the next available
@@ -45,7 +56,6 @@ For a bug fix, include a regression test when applicable.
 ## Maintain the indexes
 
 When adding a document or changing its status, title or relationships, update
-the [RFC index](rfcs/index.md), [ADR index](adrs/index.md) or
+the [ideas index](ideas/index.md), [RFC index](rfcs/index.md), [ADR index](adrs/index.md) or
 [specification index](spec/index.md) in the same PR as applicable. Include
-searchable topic names and link related entries across indexes. Keep entries
-in number order within each record type.
+searchable topic names and link related entries across indexes. Keep numbered records in numerical order.

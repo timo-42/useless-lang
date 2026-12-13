@@ -12,6 +12,7 @@ compiler in Useless itself.
 
 | Path                             | Purpose                                            |
 | -------------------------------- | -------------------------------------------------- |
+| [ideas/](ideas/index.md)         | Exploratory notes and competing designs            |
 | [rfcs/](rfcs/index.md)           | Proposals for language changes and their rationale |
 | [adrs/](adrs/index.md)           | Records of engineering decisions                   |
 | [spec/](spec/index.md)           | Accepted language rules                            |

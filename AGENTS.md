@@ -6,6 +6,7 @@ and follow their cross-references before proposing or implementing a change.
 | Question                                   | Where to look                                           |
 | ------------------------------------------ | ------------------------------------------------------- |
 | What behavior does the language guarantee? | [Specification index](spec/index.md)                    |
+| What alternatives have we explored?        | [Ideas index](ideas/index.md)                           |
 | Has someone proposed this feature? Why?    | [RFC index](rfcs/index.md)                              |
 | Which engineering decisions apply?         | [ADR index](adrs/index.md)                              |
 | Where does implementation code belong?     | [Repository map](README.md#repository-map) under `src/` |
@@ -14,6 +15,7 @@ and follow their cross-references before proposing or implementing a change.
 
 ## Using the records
 
+- Ideas are exploratory. Use them for context, never as accepted rules.
 - Check status before relying on a record. A merged draft is still a draft.
   Follow superseded decisions to their replacements.
 - If the specification is silent, check accepted RFCs. Flag gaps or conflicts
