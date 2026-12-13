@@ -13,17 +13,17 @@ import (
 )
 
 type runtimeExpectation struct {
+	Reject bool    `json:"reject,omitempty"`
 	Exit   *int    `json:"exit"`
 	Stdout *string `json:"stdout"`
 	Stderr *string `json:"stderr"`
 }
 
 type expectation struct {
-	Spec    string   `json:"spec"`
-	ADRs    []string `json:"adrs"`
-	Compile *bool    `json:"compile"`
-	Core    string   `json:"core"`
-	runtimeExpectation
+	Spec        string               `json:"spec"`
+	ADRs        []string             `json:"adrs"`
+	Compile     *bool                `json:"compile"`
+	Core        string               `json:"core"`
 	Diagnostics []expectedDiagnostic `json:"diagnostics"`
 }
 
@@ -36,6 +36,7 @@ type expectedDiagnostic struct {
 type fixture struct {
 	source string
 	expectation
+	runtimeExpectation
 }
 
 var adrNumber = regexp.MustCompile(`^[0-9]{4}$`)
@@ -44,17 +45,13 @@ func (e expectation) validate(root string) error {
 	if e.Compile == nil {
 		return fmt.Errorf("missing compile")
 	}
-	if e.Core != "" {
-		if !*e.Compile || e.Exit != nil || e.Stdout != nil || e.Stderr != nil || e.Diagnostics != nil {
-			return fmt.Errorf("core requires successful compilation without inline runtime expectations")
-		}
-	} else if *e.Compile {
-		if e.Exit == nil || *e.Exit < 0 || *e.Exit > 1 || e.Diagnostics != nil {
-			return fmt.Errorf("expected exit 0 or 1 and no diagnostics")
+	if *e.Compile {
+		if e.Core == "" || e.Diagnostics != nil {
+			return fmt.Errorf("successful frontend case requires core and no diagnostics")
 		}
 	} else {
-		if len(e.Diagnostics) == 0 || e.Exit != nil || e.Stdout != nil || e.Stderr != nil {
-			return fmt.Errorf("expected diagnostics without runtime expectations")
+		if len(e.Diagnostics) == 0 || e.Core != "" {
+			return fmt.Errorf("expected diagnostics and no core")
 		}
 		for _, d := range e.Diagnostics {
 			if d.Code == "" || (d.Path != "" && !fs.ValidPath(d.Path)) {
@@ -154,6 +151,12 @@ func backendExpectation(path string) (runtimeExpectation, error) {
 	if err := decodeExpectation(sidecar(path), &e); err != nil {
 		return e, err
 	}
+	if e.Reject {
+		if e.Exit != nil || e.Stdout != nil || e.Stderr != nil {
+			return e, fmt.Errorf("%s: rejected Core cannot have runtime expectations", path)
+		}
+		return e, nil
+	}
 	if e.Exit == nil || *e.Exit < 0 || *e.Exit > 1 {
 		return e, fmt.Errorf("%s: expected exit 0 or 1", sidecar(path))
 	}
@@ -167,8 +170,9 @@ func discover(root string) ([]fixture, error) {
 	}
 	var cases []fixture
 	for _, source := range paths {
-		var e expectation
-		if err := decodeExpectation(sidecar(source), &e); err != nil {
+		var e fixture
+		e.source = source
+		if err := decodeExpectation(sidecar(source), &e.expectation); err != nil {
 			return nil, err
 		}
 		if err := e.validate(root); err != nil {
@@ -181,17 +185,20 @@ func discover(root string) ([]fixture, error) {
 				return nil, fmt.Errorf("%s: expected .core file under tests/backend", source)
 			}
 			e.runtimeExpectation, err = backendExpectation(e.Core)
+			if e.Reject {
+				return nil, fmt.Errorf("successful frontend case references rejected Core")
+			}
 			if err != nil {
 				return nil, err
 			}
 		}
-		cases = append(cases, fixture{source, e})
+		cases = append(cases, e)
 	}
 	return cases, nil
 }
 
 func TestDiscover(t *testing.T) {
-	const valid = `{"compile":true,"exit":0}`
+	const valid = `{"compile":false,"diagnostics":[{"code":"missing_entry"}]}`
 	for _, tc := range []struct {
 		name      string
 		files     map[string]string
@@ -200,16 +207,17 @@ func TestDiscover(t *testing.T) {
 		{"shared core", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"../backend/a.core"}`, "../backend/a.core": "", "../backend/a.json": `{"exit":0}`}, ""},
 		{"missing core", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"../backend/a.core"}`}, "a.core"},
 		{"wrong directory", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"../validation/a.core"}`}, "under tests/backend"},
-		{"conflicting outcomes", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"../backend/a.core","exit":0}`}, "inline runtime"},
+		{"conflicting outcomes", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"../backend/a.core","exit":0}`}, "unknown field"},
+		{"inline exit", map[string]string{"a.ul": "", "a.json": `{"compile":true,"exit":0}`}, "unknown field"},
 		{"single", map[string]string{"entry/a.ul": "", "entry/a.json": valid}, ""},
 		{"modules", map[string]string{"imports/a.case/main.ul": "", "imports/a.case/main.json": valid, "imports/a.case/lib/foo.ul": ""}, ""},
 		{"missing source", map[string]string{"a.json": valid}, "a.ul"},
 		{"missing expectation", map[string]string{"a.ul": ""}, "a.json"},
 		{"unknown field", map[string]string{"a.ul": "", "a.json": `{"compile":true,"exit":0,"stout":""}`}, "unknown field"},
-		{"missing exit", map[string]string{"a.ul": "", "a.json": `{"compile":true}`}, "expected exit"},
+		{"missing core reference", map[string]string{"a.ul": "", "a.json": `{"compile":true}`}, "requires core"},
 		{"missing diagnostic", map[string]string{"a.ul": "", "a.json": `{"compile":false}`}, "expected diagnostics"},
-		{"unknown ADR", map[string]string{"a.ul": "", "a.json": `{"compile":true,"exit":0,"adrs":["9999"]}`}, "ADR 9999"},
-		{"invalid spec", map[string]string{"a.ul": "", "a.json": `{"compile":true,"exit":0,"spec":"oops"}`}, "invalid spec"},
+		{"unknown ADR", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"a.core","adrs":["9999"]}`}, "ADR 9999"},
+		{"invalid spec", map[string]string{"a.ul": "", "a.json": `{"compile":true,"core":"a.core","spec":"oops"}`}, "invalid spec"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()

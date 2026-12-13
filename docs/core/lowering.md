@@ -3,14 +3,14 @@
 [Core guide](README.md) · [Worked examples](examples.md)
 
 The [bootstrap frontend](../../src/bootstrap/internal/frontend/frontend.go)
-parses one entry function, checks its signature and resolves the constructor.
+checks the entry and its dependencies, then [lowers every declaration](../../src/bootstrap/internal/frontend/lower.go).
 For example, the source expression `Exit::Success()` becomes
 `["Construct", "Exit::Success", []]`. The Go implementation stores the
 resolved constructor as a constant.
 
 ## Lowering the initial language
 
-For the wider [specified language](../../spec/initial.md), the following
+For the [initial language](../../spec/initial.md), the following
 translation preserves the five forms of [ADR 0004](../../adrs/0004-typed-core.md).
 
 1. Resolve [modules and imports](../../spec/initial.md#modules-and-imports).

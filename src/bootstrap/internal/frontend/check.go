@@ -3,6 +3,7 @@ package frontend
 import "strings"
 
 type checker struct {
+	entry    *symbol
 	resolved map[*expression]*symbol
 }
 

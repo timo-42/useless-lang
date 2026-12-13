@@ -76,8 +76,8 @@ Run the [shared cases](../../tests/README.md) with Node on PATH.
 ```
 
 The frontend parses each imported file, resolves declarations and checks
-types and cycles across the reachable modules. It evaluates the pure,
-acyclic entry at compile time and lowers its result to a single `Exit`
-constructor. Both [emitters](../../adrs/0008-entry-artifacts.md) consume
-that [validated Core](../../adrs/0004-typed-core.md). Compilation uses only
-the Go standard library.
+types and cycles across the reachable modules. It lowers all declarations
+to a [Core program](../../docs/core/representation.md) before optimization.
+Both [emitters](../../adrs/0008-entry-artifacts.md) validate that program
+and evaluate its pure, acyclic entry to determine the exit status at
+compile time. Compilation uses only the Go standard library.

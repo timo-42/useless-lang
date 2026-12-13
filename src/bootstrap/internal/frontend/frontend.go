@@ -1,4 +1,4 @@
-// Package frontend checks source modules and lowers the entry to typed Core.
+// Package frontend checks source modules and lowers them to typed Core.
 package frontend
 
 import (
@@ -36,46 +36,39 @@ var exit = &symbol{
 	constructors: map[string][]*symbol{"Success": nil, "Failure": nil},
 }
 
-func Lower(file, source string) (core.Function, *Diagnostic) {
+func Lower(file, source string) (core.Program, *Diagnostic) {
 	return LowerModules(file, source, nil)
 }
 
 // LowerModules resolves imports relative to root. The caller supplies the
 // entry bytes separately so single-file clients can use the same frontend.
-func LowerModules(file, source string, root fs.FS) (core.Function, *Diagnostic) {
+func LowerModules(file, source string, root fs.FS) (core.Program, *Diagnostic) {
 	l := loader{root: root, modules: make(map[string]*module)}
 	name := strings.ReplaceAll(strings.TrimSuffix(file, ".ul"), "/", "::")
 	for _, component := range strings.Split(name, "::") {
 		if !identifier(component) {
-			return core.Function{}, fileProblem(file, "invalid_module_path", "invalid module path "+name)
+			return core.Program{}, fileProblem(file, "invalid_module_path", "invalid module path "+name)
 		}
 	}
 	entry, d := l.load(name, file, source)
 	if d != nil {
-		return core.Function{}, d
+		return core.Program{}, d
 	}
 	main := entry.scope["main"]
 	if main == nil || main.module != entry || main.function == nil {
 		d := fileProblem(file, "missing_entry", "entry file must define main")
 		d.Details["expected"] = "main"
-		return core.Function{}, d
+		return core.Program{}, d
 	}
 	if len(main.function.params) != 0 || main.function.result.text != "Exit" {
-		return core.Function{}, entry.problem(main.name, "invalid_entry", "expected function main() -> Exit")
+		return core.Program{}, entry.problem(main.name, "invalid_entry", "expected function main() -> Exit")
 	}
-	c := checker{resolved: make(map[*expression]*symbol)}
+	c := checker{entry: main, resolved: make(map[*expression]*symbol)}
 	if d := c.check(l.order); d != nil {
-		return core.Function{}, d
+		return core.Program{}, d
 	}
 
-	// Checked programs are pure and acyclic. Specialize the closed entry
-	// at compile time so both backends can keep the existing Exit-only Core.
-	result := c.evaluate(main.function.body, make(map[string]value))
-	constructor := core.Success
-	if result.constructor == "Failure" {
-		constructor = core.Failure
-	}
-	return core.Function{Name: "main", Result: core.Exit, Body: core.Construct{Constructor: constructor}}, nil
+	return c.lower(l.order), nil
 }
 
 type loader struct {

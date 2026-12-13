@@ -1,0 +1,4 @@
+["Program", "main", [], [
+  ["Function", "main", [], "Exit",
+    ["Let", "result", ["Variable", "result"], ["Variable", "result"]]]
+]]

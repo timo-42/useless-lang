@@ -1,5 +1,5 @@
 {
   "spec": "spec/initial.md#modules-and-imports",
   "compile": true,
-  "exit": 1
+  "core": "../../../backend/modules/public-type.core"
 }

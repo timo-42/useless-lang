@@ -1,0 +1,7 @@
+["Program", "main", [
+  ["Type", "Check", [["Constructor", "Check::Skipped", []]]]
+], [
+  ["Function", "identity", [["Parameter", "x", "Exit"]], "Exit", ["Variable", "x"]],
+  ["Function", "main", [], "Exit",
+    ["Call", "identity", [["Construct", "Check::Skipped", []]]]]
+]]

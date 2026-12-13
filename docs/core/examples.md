@@ -22,8 +22,7 @@ This program passes validation. The corresponding
 
 ## All five forms in the intended language
 
-This example uses helpers, bindings and a user type beyond the current
-bootstrap subset. The helper extracts the stored result or supplies a
+This example uses helpers, bindings and a user type. The helper extracts the stored result or supplies a
 default for a skipped check.
 
 ```text

@@ -1,0 +1,17 @@
+["Program", "main", [
+  ["Type", "checks::result::Check", [
+    ["Constructor", "checks::result::Check::Completed", [["Field", "result", "Exit"]]],
+    ["Constructor", "checks::result::Check::Skipped", []]
+  ]]
+], [
+  ["Function", "checks::wrapper::wrap", [["Parameter", "value", "Exit"]], "Exit",
+    ["Variable", "value"]],
+  ["Function", "checks::result::completed", [["Parameter", "result", "Exit"]], "checks::result::Check",
+    ["Let", "checked", ["Call", "checks::wrapper::wrap", [["Variable", "result"]]],
+      ["Construct", "checks::result::Check::Completed", [["Variable", "checked"]]]]],
+  ["Function", "main", [], "Exit",
+    ["Match", ["Call", "checks::result::completed", [["Construct", "Exit::Failure", []]]], [
+      ["Branch", "checks::result::Check::Completed", ["result"], ["Variable", "result"]],
+      ["Branch", "checks::result::Check::Skipped", [], ["Construct", "Exit::Success", []]]
+    ]]]
+]]
