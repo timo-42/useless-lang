@@ -1,0 +1,139 @@
+# Initial language specification
+
+These rules cover the first executable subset. The build supplies a source
+root and an entry file. Selection of those inputs and the source extension
+remain open. See the [index](index.md) for the corresponding decisions and tests.
+
+## Entry point
+
+[RFC 0002](../rfcs/0002-first-program.md) · [Conformance cases](../tests/conformance/initial.md#entry-point)
+
+The entry file must define one function named `main` with no parameters
+and result type `Exit`. The compiler supplies the name `Exit` in every file.
+Its definition follows the [closed type rules](#closed-types-and-matching).
+
+```text
+type Exit {
+    Success()
+    Failure()
+}
+```
+
+The host calls `main` once. `Exit::Success()` gives process status 0 and
+`Exit::Failure()` gives status 1. Both executions leave standard output
+and standard error empty. Report a missing entry function against the
+entry file, an invalid signature at its declaration and an unknown
+constructor at its name.
+
+## Source and formatting
+
+[RFC 0003](../rfcs/0003-source-and-formatting.md) · [Conformance cases](../tests/conformance/initial.md#source-and-formatting)
+
+Read UTF-8 source. Accept spaces, tabs, LF and CRLF between tokens. A
+`//` comment runs to the end of the line or file. Reject malformed UTF-8,
+NUL and a bare carriage return at their first offending byte.
+
+Identifiers start with an ASCII letter and continue with ASCII letters,
+digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
+`type`, `match`, `case`, `import` and `public`. Match whole words so that
+`match_result` remains an identifier.
+
+A name is a non-keyword identifier. Parse each file independently of its
+imports. Brackets indicate optional syntax and braces indicate repetition.
+
+```text
+file        = { import } { [ "public" ] ( function | type ) }
+import      = "import" name { "::" name } "::" "{" names "}"
+names       = name { "," name }
+function    = "function" name "(" [ parameters ] ")" "->" name body
+parameters  = parameter { "," parameter }
+parameter   = name ":" name
+type        = "type" name "{" constructor { constructor } "}"
+constructor = name "(" [ parameters ] ")"
+body        = "{" { binding } "return" expression "}"
+binding     = "let" name "=" expression
+block       = "{" { binding } expression "}"
+expression  = name | name arguments | variant arguments | match
+arguments   = "(" [ expression { "," expression } ] ")"
+variant     = name "::" name
+match       = "match" expression "{" branch { branch } "}"
+branch      = "case" variant "(" [ names ] ")" block
+```
+
+Formatting uses four spaces per level, LF and one final newline. Put each
+declaration, binding, constructor declaration, `return` and branch on its
+own line.
+Keep opening braces with their headers and indent block contents one level.
+Separate top-level declarations with one blank line. Preserve declaration,
+import and branch order. Keep comments with their tokens. Formatting twice
+must produce the same bytes as formatting once.
+
+## Functions and bindings
+
+[RFC 0004](../rfcs/0004-functions.md) · [Conformance cases](../tests/conformance/initial.md#functions-and-bindings)
+
+- Every parameter and function result has a declared type. Function names
+  are visible throughout their module regardless of declaration order.
+- A call names a function and supplies exactly one argument per parameter.
+  Check each argument against the corresponding type. Conversions must be
+  explicit. A type mismatch is an error at the argument.
+- Evaluate all arguments once from left to right before entering the body,
+  even if the function ignores an argument.
+- Evaluate each `let` initializer once in source order. The immutable name
+  takes the initializer's type and becomes visible after the initializer.
+  Reject a repeated parameter or a binding that hides a visible local name.
+- After zero or more bindings, every function body must end with exactly
+  one `return` followed by an expression. Evaluate that expression once
+  and return its value to the caller. Reject a result whose type differs
+  from the declared result type.
+- Only a function body can contain `return`, in that final position.
+  A [match branch](#closed-types-and-matching) ends with an expression whose
+  value becomes the value of the match. In `return match`, the function
+  returns that value.
+- For this first subset, reject cycles in the function call graph, including
+  calls in unselected branches. Report the chain of calls forming the cycle.
+
+Reject a bare final expression at its first token and suggest inserting
+`return` before it. Reject `return` without a result expression.
+
+## Closed types and matching
+
+[RFC 0005](../rfcs/0005-closed-types.md) · [Conformance cases](../tests/conformance/initial.md#closed-types-and-matching)
+
+- A type declaration introduces a distinct type with one or more named
+  constructors. Two declarations with identical fields remain distinct.
+  A type with one constructor represents a record.
+- Constructor names are unique within a type. Field names are unique within
+  a constructor. Each field has a declared type. For the first subset,
+  reject cycles in field types so every value has a finite inline layout.
+- Construct a value with the type and constructor names. Supply fields in
+  declaration order with exactly the declared types. Evaluate fields once
+  from left to right. Empty constructors take empty parentheses.
+- Evaluate the matched expression once. Require exactly one branch per
+  constructor of its type. Reject duplicate or unrelated constructors at
+  the branch and list missing ones at the match.
+- Bind every field in order within its branch using the
+  [local binding rules](#functions-and-bindings). Check every branch against the
+  same result type. Evaluate only the selected branch. Its final expression
+  supplies the match value. Reject `return` inside a branch.
+
+## Modules and imports
+
+[RFC 0006](../rfcs/0006-modules.md) · [Conformance cases](../tests/conformance/initial.md#modules-and-imports)
+
+Each source file under one source root defines a module. Join its relative
+path components with `::` after removing the file extension. Each component
+must be a valid [identifier](#source-and-formatting). Reject duplicate
+module paths.
+
+Declarations are private to the file by default. A public type exposes all
+its constructors. Public signatures and public constructor fields may refer
+only to public types or the built-in `Exit`.
+
+Imports precede declarations and select public names directly from their
+defining module. Importing a type lets callers qualify its constructors
+through the type name. Imports do not re-export names. Reject collisions
+between imports, local declarations and the built-in type at module scope.
+Reject cycles and report the module path through the cycle.
+
+Report a missing export at the imported name even when it is unused.
