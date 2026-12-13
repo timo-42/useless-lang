@@ -50,7 +50,7 @@ func decodeSlot(raw any, dst reflect.Value) error {
 		if len(items) == 0 {
 			return fmt.Errorf("expected expression")
 		}
-		for _, form := range []core.Expr{core.Variable{}, core.Call{}, core.Let{}, core.Construct{}, core.Match{}} {
+		for _, form := range []core.Expr{core.Int{}, core.Prim{}, core.Variable{}, core.Call{}, core.Let{}, core.Construct{}, core.Match{}} {
 			kind := reflect.TypeOf(form)
 			if items[0] == kind.Name() {
 				expr := reflect.New(kind).Elem()
@@ -194,6 +194,25 @@ func TestBackend(t *testing.T) {
 					}
 					checkArtifact(t, repoRoot, target, out, want)
 				})
+			}
+		})
+	}
+}
+
+func TestFormat(t *testing.T) {
+	paths, err := filepath.Glob(filepath.Join(repoRoot, "tests/format/*.ul"))
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("format fixtures: %v", err)
+	}
+	for _, path := range paths {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			src := string(read(t, path))
+			want := string(read(t, path[:len(path)-len(".ul")]+".expected"))
+			for _, input := range []string{src, want} {
+				got, d := frontend.Format(filepath.Base(path), input)
+				if d != nil || got != want {
+					t.Fatalf("format: %+v\n%s\nwant:\n%s", d, got, want)
+				}
 			}
 		})
 	}

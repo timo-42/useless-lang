@@ -1,0 +1,8 @@
+function main() -> Exit {
+    let wrong = Exit::Failure()
+    return if 1 == 1 or 2 < wrong {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

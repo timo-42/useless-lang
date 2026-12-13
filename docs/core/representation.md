@@ -36,7 +36,9 @@ field       = ["Field", fieldId, typeId]
 function    = ["Function", functionId, list(parameter), typeId, expr]
 parameter   = ["Parameter", localId, typeId]
 
-expr        = ["Variable", localId]
+expr        = ["Int", decimal]
+            | ["Prim", operation, list(expr)]
+            | ["Variable", localId]
             | ["Call", functionId, list(expr)]
             | ["Let", localId, expr, expr]
             | ["Construct", constructorId, list(expr)]
@@ -48,7 +50,12 @@ Every slot ending in `Id` is an identity. The entry is the function
 identity of the entry file's `main`. The program's type list contains
 user declarations. The built-in `Exit` and its constructors are always
 available. A `Constructor` declares fields. A `Construct` supplies expressions
-in that field order. Only the five alternatives under `expr` evaluate.
+in that field order. Only the alternatives under `expr` evaluate.
+
+The bootstrap also supplies `Int` without a type declaration. Encode
+`decimal` as a string matching `0|-?[1-9][0-9]*` in full. An `operation`
+is a [primitive name](validation.md#expression-types). For example,
+`["Prim", "int.add", [["Int", "-2"], ["Int", "3"]]]` evaluates to 1.
 
 Parameter and result types are explicit. A let binder gets its type from
 the initializer, and a branch binder gets its type from the corresponding

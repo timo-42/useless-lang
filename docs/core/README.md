@@ -25,18 +25,20 @@ defines one function. That function takes no parameters and returns an
 | What does evaluating a tree do?            | [Semantics](semantics.md)           |
 | What makes a tree well typed?              | [Validation](validation.md)         |
 | Where do imports, bindings and returns go? | [Lowering](lowering.md)             |
-| How do the five forms work together?       | [Examples](examples.md)             |
+| How do the forms work together?            | [Examples](examples.md)             |
 
 ## Scope and implementation
 
-[ADR 0004](../../adrs/0004-typed-core.md) defines the five forms.
+[ADR 0004](../../adrs/0004-typed-core.md) defines the initial five forms.
+[Proposed ADR 0012](../../adrs/0012-integer-core.md) adds integer literals
+and primitive operations in the bootstrap.
 The [language specification](../../spec/initial.md) supplies their source
 semantics. This guide uses JSON arrays as the concrete notation for those
 forms. The shared tests store one tree per `.core` file. The compiler has no JSON
 Core input or output command.
 
 The [Go bootstrap](../../src/bootstrap/internal/core/core.go) represents
-the entry identity, types, functions and all five expression forms.
+the entry identity, types, functions and all seven expression forms.
 [ADR 0009](../../adrs/0009-shared-core-tests.md) describes the
 shared source-to-Core and Core-to-binary fixtures. The separate
 [reference evaluator experiment](../../ideas/compiler/core-experiment.md)

@@ -321,4 +321,5 @@ Could range checks live in ordinary library functions first?
 
 ## Related proposal
 
-[PR #4](https://github.com/timo-42/useless-lang/pull/4) discusses exact and bounded integers. Check the [RFC index](../../rfcs/index.md) for any recorded decision.
+[PR #4](https://github.com/timo-42/useless-lang/pull/4) discusses exact and bounded integers.
+[RFC 0012](../../rfcs/0012-exact-integers.md) proposes exact integers and comparisons. Bounded types remain exploratory.

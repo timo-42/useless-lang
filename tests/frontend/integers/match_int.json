@@ -1,0 +1,9 @@
+{
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "invalid_case",
+      "at": "Zero"
+    }
+  ]
+}

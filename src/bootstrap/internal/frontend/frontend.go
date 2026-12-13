@@ -37,6 +37,8 @@ type reference struct {
 	target *symbol
 }
 
+var integer = &symbol{declaration: declaration{name: token{text: core.IntType}, public: true}}
+
 var exit = &symbol{
 	declaration:  declaration{name: token{text: "Exit"}, public: true},
 	constructors: map[string][]*symbol{"Success": nil, "Failure": nil},
@@ -96,11 +98,11 @@ func (m *module) problem(t token, code, message string) *Diagnostic {
 }
 
 func (l *loader) load(name, file, source string, bundled bool) (*module, *Diagnostic) {
-	m := &module{name: name, file: file, scope: map[string]*symbol{"Exit": exit}, exports: make(map[string]*symbol)}
+	m := &module{name: name, file: file, scope: map[string]*symbol{"Exit": exit, core.IntType: integer}, exports: make(map[string]*symbol)}
 	tokens, d := lex(source)
 	var parsed syntax
 	if d == nil {
-		parsed, d = parse(tokens)
+		parsed, d = (&parser{tokens: tokens}).parse()
 	}
 	if d != nil {
 		d.Path = file
@@ -139,6 +141,12 @@ func (l *loader) load(name, file, source string, bundled bool) (*module, *Diagno
 			m.scope[name.text] = s
 		}
 	}
+	// Comparisons refer to the bundled type without importing its names.
+	if op := parsed.comparison; op.text != "" && l.modules["std::bool"] == nil {
+		if _, d := l.loadModule(m, []string{"std", "bool"}, op); d != nil {
+			return nil, d
+		}
+	}
 	l.modules[name] = m
 	l.order = append(l.order, m)
 	return m, nil
@@ -149,12 +157,16 @@ func (l *loader) loadImport(m *module, imp selection) (*module, *Diagnostic) {
 	for i, t := range imp.path {
 		parts[i] = t.text
 	}
+	at := imp.path[0]
+	at.span.End = imp.path[len(imp.path)-1].span.End
+	return l.loadModule(m, parts, at)
+}
+
+func (l *loader) loadModule(m *module, parts []string, at token) (*module, *Diagnostic) {
 	name := strings.Join(parts, "::")
 	if dep := l.modules[name]; dep != nil {
 		return dep, nil
 	}
-	at := imp.path[0]
-	at.span.End = imp.path[len(imp.path)-1].span.End
 	for i, active := range l.active {
 		if active == name {
 			chain := strings.Join(l.active[i:], " -> ") + " -> " + name

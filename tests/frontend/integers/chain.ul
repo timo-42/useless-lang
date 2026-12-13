@@ -1,0 +1,7 @@
+function main() -> Exit {
+    return if 0 < 1 < 42 {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

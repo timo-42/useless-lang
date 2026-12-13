@@ -50,6 +50,10 @@ func printBlock(b *strings.Builder, expr core.Expr, indent, prefix string) {
 
 func printExpr(b *strings.Builder, expr core.Expr, indent string) {
 	switch e := expr.(type) {
+	case core.Int:
+		b.WriteString(e.Decimal)
+	case core.Prim:
+		printApplication(b, e.Operation, e.Arguments, indent)
 	case core.Variable:
 		b.WriteString(e.Name)
 	case core.Construct:

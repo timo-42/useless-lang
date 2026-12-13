@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"maps"
+	"regexp"
 )
 
 type validator struct {
@@ -20,6 +21,7 @@ func Validate(p Program) error {
 		fields: make(map[string][]Field), functions: make(map[string]Function),
 		calls: make(map[string][]string),
 	}
+	v.types[IntType] = Type{Name: IntType}
 	layout := make(map[string][]string)
 	builtin := Type{Name: Exit, Constructors: []Constructor{{Name: Success}, {Name: Failure}}}
 	for _, t := range append([]Type{builtin}, p.Types...) {
@@ -81,9 +83,34 @@ func Validate(p Program) error {
 	return nil
 }
 
+var decimal = regexp.MustCompile(`^(0|-?[1-9][0-9]*)$`)
+
+// Comparisons construct these values directly, so check the bundled
+// declaration even when the result is bound but never inspected.
+func (v *validator) hasBool() bool {
+	return len(v.types[Bool].Constructors) == 2 && v.owners[True] == Bool && v.owners[False] == Bool &&
+		len(v.fields[True]) == 0 && len(v.fields[False]) == 0
+}
+
 // An empty identity signals an ill-typed expression.
 func (v *validator) infer(fn string, scope map[string]string, expr Expr) string {
 	switch e := expr.(type) {
+	case Int:
+		if decimal.MatchString(e.Decimal) {
+			return IntType
+		}
+	case Prim:
+		if len(e.Arguments) != 2 || v.infer(fn, scope, e.Arguments[0]) != IntType || v.infer(fn, scope, e.Arguments[1]) != IntType {
+			return ""
+		}
+		switch e.Operation {
+		case IntAdd, IntSub, IntMul:
+			return IntType
+		case IntEq, IntLt:
+			if v.hasBool() {
+				return Bool
+			}
+		}
 	case Variable:
 		return scope[e.Name]
 	case Let:
@@ -119,7 +146,7 @@ func (v *validator) infer(fn string, scope map[string]string, expr Expr) string 
 		return target.Result
 	case Match:
 		kind := v.infer(fn, scope, e.Subject)
-		if kind == "" || len(e.Branches) != len(v.types[kind].Constructors) {
+		if kind == "" || kind == IntType || len(e.Branches) != len(v.types[kind].Constructors) {
 			return ""
 		}
 		seen := make(map[string]bool)

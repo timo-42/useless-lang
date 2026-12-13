@@ -41,6 +41,7 @@ type binding struct {
 }
 
 type expression struct {
+	integer           bool // literal or built-in operator
 	typeArgs          []typeRef
 	transform, infix  bool
 	name, constructor token
@@ -61,13 +62,16 @@ type selection struct {
 }
 
 type syntax struct {
+	comparison   token // first implicit dependency on std::bool
 	imports      []selection
 	declarations []declaration
 }
 
 type parser struct {
-	tokens []token
-	err    *Diagnostic
+	layout     map[int]layoutMark
+	tokens     []token
+	err        *Diagnostic
+	comparison token
 }
 
 func (p *parser) peek() token { return p.tokens[0] }
@@ -117,8 +121,7 @@ func identifier(name string) bool {
 	return true
 }
 
-func parse(tokens []token) (syntax, *Diagnostic) {
-	p := parser{tokens: tokens}
+func (p *parser) parse() (syntax, *Diagnostic) {
 	var file syntax
 	for p.accept("import") {
 		imp := selection{path: []token{p.name()}}
@@ -135,6 +138,7 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 		file.imports = append(file.imports, imp)
 	}
 	for p.err == nil && p.peek().text != "" {
+		p.mark(declarationStart)
 		d := declaration{public: p.accept("public")}
 		d.infix = p.accept("infix")
 		if d.infix {
@@ -160,6 +164,7 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 			d.typeParams = p.typeParameters()
 			p.expect("{")
 			for {
+				p.mark(lineStart)
 				d.variants = append(d.variants, variant{p.name(), p.parameters()})
 				if p.err != nil || p.accept("}") {
 					break
@@ -170,6 +175,7 @@ func parse(tokens []token) (syntax, *Diagnostic) {
 		}
 		file.declarations = append(file.declarations, d)
 	}
+	file.comparison = p.comparison
 	return file, p.err
 }
 
@@ -246,6 +252,9 @@ func (p *parser) block(returnRequired bool) block {
 	if !returnRequired && p.err == nil && p.peek().text == "return" {
 		p.err = p.peek().problem("parse", "branch_return", "end the branch with a value without return")
 	}
+	if !returnRequired {
+		p.mark(lineStart)
+	}
 	b.result = p.expression()
 	p.expect("}")
 	return b
@@ -262,13 +271,91 @@ func (p *parser) expression() *expression {
 }
 
 func (p *parser) conjunction() *expression {
-	left := p.primary()
+	left := p.comparisonExpr()
 	for p.err == nil && p.peek().text == "and" {
 		op := p.peek()
 		p.accept("and")
-		left = infixCall(op, left, p.primary())
+		left = infixCall(op, left, p.comparisonExpr())
 	}
 	return left
+}
+
+func relation(op string) bool {
+	switch op {
+	case "==", "!=", "<", "<=", ">", ">=":
+		return true
+	}
+	return false
+}
+
+func (p *parser) comparisonExpr() *expression {
+	start := p.tokens
+	left := p.sum()
+	op := p.peek()
+	if !relation(op.text) || !p.accept(op.text) {
+		return left
+	}
+	if p.comparison.text == "" {
+		p.comparison = op
+	}
+	middle := p.tokens
+	right := p.sum()
+	if next := p.peek(); p.err == nil && relation(next.text) {
+		message := "use two comparisons joined by 'and'"
+		// Show the actual rewrite when each operand is a single name or literal.
+		if len(start)-len(middle) == 2 && len(middle)-len(p.tokens) == 1 && len(p.tokens) >= 3 {
+			end := p.tokens[1].text
+			if end != "" && (identifier(end) || digit(end[0])) && !continuesOperand(p.tokens[2].text) {
+				message += ": " + start[0].text + " " + op.text + " " + middle[0].text + " and " + middle[0].text + " " + next.text + " " + end
+			}
+		}
+		p.err = next.problem("parse", "chained_comparison", message)
+	}
+	return integerExpr(op, left, right)
+}
+
+func continuesOperand(text string) bool {
+	switch text {
+	case "+", "-", "*", "(", "[", "::":
+		return true
+	}
+	return relation(text)
+}
+
+func integerExpr(t token, args ...*expression) *expression {
+	return &expression{integer: true, name: t, args: args}
+}
+
+func (p *parser) sum() *expression {
+	left := p.product()
+	for {
+		op := p.peek()
+		if !p.accept("+") && !p.accept("-") {
+			return left
+		}
+		left = integerExpr(op, left, p.product())
+	}
+}
+
+func (p *parser) product() *expression {
+	left := p.unary()
+	for p.peek().text == "*" && p.err == nil {
+		op := p.peek()
+		p.accept("*")
+		left = integerExpr(op, left, p.unary())
+	}
+	return left
+}
+
+func (p *parser) unary() *expression {
+	op := p.peek()
+	if op.text == "-" {
+		p.mark(prefixMinus)
+	}
+	if p.accept("-") {
+		return integerExpr(op, p.unary())
+	}
+	return p.primary()
 }
 
 func infixCall(op token, left, right *expression) *expression {
@@ -276,12 +363,18 @@ func infixCall(op token, left, right *expression) *expression {
 }
 
 func (p *parser) primary() *expression {
+	if p.peek().text == "(" {
+		p.mark(groupStart)
+	}
 	if p.accept("(") {
 		e := p.expression()
 		p.expect(")")
 		return e
 	}
 	start := p.peek()
+	if start.text != "" && digit(start.text[0]) && p.accept(start.text) {
+		return integerExpr(start)
+	}
 	if p.accept("if") {
 		condition := p.expression()
 		yes := p.block(false)

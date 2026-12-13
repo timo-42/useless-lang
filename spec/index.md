@@ -16,3 +16,9 @@ for the scope of each section.
 | [Short-circuit Boolean expressions](initial.md#short-circuit-boolean-expressions) | and, or, infix, grouping, precedence     | [RFC 0009](../rfcs/0009-transforms.md)                       | [Cases](../tests/conformance/initial.md#short-circuit-boolean-expressions)            |
 | [Generic data types](initial.md#generic-data-types)                               | Type arguments, Option, Result           | [RFC 0010](../rfcs/0010-generic-data-types.md)               | [Cases](../tests/conformance/initial.md#generic-data-types)                           |
 | [Generic functions and transforms](initial.md#generic-functions-and-transforms)   | Explicit calls, lazy defaults, unwrap_or | [RFC 0011](../rfcs/0011-generic-functions-and-transforms.md) | [Cases](../tests/conformance/initial.md#generic-functions-and-transforms)             |
+
+## Bootstrap features under review
+
+The bootstrap implements the [draft integer rules](../rfcs/0012-exact-integers.md#language-rules).
+See the [conformance cases](../tests/conformance/initial.md#exact-integers-and-comparisons).
+Formal acceptance is pending.

@@ -23,7 +23,7 @@ without numbering it. Link a later RFC or ADR back to the research.
 
 | Idea                                                             | Question                                                                                     |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [Integers and overflow](language/integers.md)                    | When should arithmetic grow, wrap, trap, saturate or return an error?                        |
+| [Integers and overflow](language/integers.md)                    | When should arithmetic grow or wrap? [RFC 0012](../rfcs/0012-exact-integers.md)              |
 | [Floating point and bounded values](language/floating-point.md)  | How do precision, rounding and range checks interact?                                        |
 | [Constructors and standard data types](language/data-types.md)   | Can records, booleans, tuples and optional values share a representation?                    |
 | [Generics and compilation cost](language/generics.md)            | How should [generic functions](../rfcs/0011-generic-functions-and-transforms.md) share code? |

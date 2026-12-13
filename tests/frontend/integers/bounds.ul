@@ -1,0 +1,12 @@
+function id[T](x: T) -> T {
+    return x
+}
+
+function main() -> Exit {
+    let n = -1
+    return if id[Int](n) > id[Int](0) or n <= -1 and 42 < 42 {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

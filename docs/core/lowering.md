@@ -108,3 +108,16 @@ bindings. When expanding an argument, restore the caller's type bindings
 and local names. The [defaults tree](../../tests/backend/generics/defaults.core)
 contains a call to `defaults::eager[Exit]`. The transform becomes a match
 with the recovery call in the `None` branch.
+
+## Exact integers and comparisons
+
+For the [integer extension](../../adrs/0012-integer-core.md), strip redundant
+leading zeros from decimal literals. Translate unary minus to subtraction
+from zero. Use `int.add`, `int.sub`, `int.mul`, `int.eq` and `int.lt` for
+`+`, `-`, `*`, `==` and `<`. A comparison brings in the bundled Boolean
+module even when its names are absent from the source scope.
+
+Negate equality for `!=` and less-than for `>=` with a Boolean match.
+For `>` and `<=`, save the left operand and then the right in fresh lets.
+Compare the saved right value to the left with `int.lt` and negate the
+result for `<=`. See the [ordered calls](../../tests/backend/integers/bounds.core).

@@ -1,0 +1,7 @@
+function get(x: Int[Exit]) -> Exit {
+    return Exit::Success()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

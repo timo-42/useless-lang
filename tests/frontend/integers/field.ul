@@ -1,0 +1,16 @@
+public type Box[T] {
+    Wrap(value: T)
+}
+
+public function read(box: Box[Int]) -> Int {
+    return match box {
+        case Box::Wrap(value) {
+            value
+        }
+    }
+}
+
+function main() -> Exit {
+    let n = read(Box[Int]::Wrap(000))
+    return Exit::Success()
+}

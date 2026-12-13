@@ -22,8 +22,8 @@ func (c *checker) id(s *symbol) string {
 	if s == c.entry {
 		return "main"
 	}
-	if s == exit {
-		return core.Exit
+	if s == exit || s == integer {
+		return s.name.text
 	}
 	name := s.module.name + "::" + s.name.text
 	if s.origin == nil {
@@ -125,12 +125,13 @@ const (
 
 type lowerer struct {
 	*checker
-	origin     *module
-	invocation token
-	serial     int
-	active     int
-	work       int
-	err        *Diagnostic
+	origin      *module
+	invocation  token
+	serial      int
+	comparisons int
+	active      int
+	work        int
+	err         *Diagnostic
 }
 
 func (l *lowerer) block(env *environment, b block) core.Expr {
@@ -162,6 +163,9 @@ func (l *lowerer) expr(env *environment, e *expression) core.Expr {
 			l.err.Details["expanded_in"] = env.owner.module.file
 			return nil
 		}
+	}
+	if e.integer {
+		return l.integerExpr(env, e)
 	}
 	if !e.call && e.subject == nil {
 		if arg := env.arguments[e.name.text]; arg != nil {
@@ -218,4 +222,58 @@ func (l *lowerer) expr(env *environment, e *expression) core.Expr {
 		return core.Construct{Constructor: l.id(target) + "::" + e.constructor.text, Fields: args}
 	}
 	return core.Call{Function: l.id(target), Arguments: args}
+}
+
+func (l *lowerer) integerExpr(env *environment, e *expression) core.Expr {
+	op := e.name.text
+	if len(e.args) == 0 {
+		digits := strings.TrimLeft(op, "0")
+		if digits == "" {
+			digits = "0"
+		}
+		return core.Int{Decimal: digits}
+	}
+	a := l.expr(env, e.args[0])
+	if len(e.args) == 1 {
+		return primitive(core.IntSub, core.Int{Decimal: "0"}, a)
+	}
+	b := l.expr(env, e.args[1])
+	switch op {
+	case "+":
+		return primitive(core.IntAdd, a, b)
+	case "-":
+		return primitive(core.IntSub, a, b)
+	case "*":
+		return primitive(core.IntMul, a, b)
+	case "==":
+		return primitive(core.IntEq, a, b)
+	case "!=":
+		return negate(primitive(core.IntEq, a, b))
+	case "<":
+		return primitive(core.IntLt, a, b)
+	case ">=":
+		return negate(primitive(core.IntLt, a, b))
+	case ">", "<=":
+		// Save both operands in source order before reversing the comparison.
+		l.comparisons++
+		id := strconv.Itoa(l.comparisons)
+		left, right := "$left"+id, "$right"+id
+		var result core.Expr = primitive(core.IntLt, core.Variable{Name: right}, core.Variable{Name: left})
+		if op == "<=" {
+			result = negate(result)
+		}
+		return core.Let{Name: left, Value: a, Body: core.Let{Name: right, Value: b, Body: result}}
+	}
+	panic("unknown integer operator")
+}
+
+func primitive(op string, a, b core.Expr) core.Prim {
+	return core.Prim{Operation: op, Arguments: []core.Expr{a, b}}
+}
+
+func negate(test core.Expr) core.Match {
+	return core.Match{Subject: test, Branches: []core.Branch{
+		{Constructor: core.True, Body: core.Construct{Constructor: core.False}},
+		{Constructor: core.False, Body: core.Construct{Constructor: core.True}},
+	}}
 }

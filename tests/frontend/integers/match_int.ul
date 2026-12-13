@@ -1,0 +1,5 @@
+function main() -> Exit {
+    return match 1 {
+        case Int::Zero() { Exit::Success() }
+    }
+}

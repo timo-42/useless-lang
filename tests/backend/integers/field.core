@@ -1,0 +1,14 @@
+["Program", "main", [
+  ["Type", "field::Box[Int]", [
+    ["Constructor", "field::Box[Int]::Wrap", [["Field", "value", "Int"]]]
+  ]]
+], [
+  ["Function", "field::read", [["Parameter", "box", "field::Box[Int]"]], "Int",
+    ["Match", ["Variable", "box"], [
+      ["Branch", "field::Box[Int]::Wrap", ["value"], ["Variable", "value"]]
+    ]]],
+  ["Function", "main", [], "Exit",
+    ["Let", "n", ["Call", "field::read", [
+      ["Construct", "field::Box[Int]::Wrap", [["Int", "0"]]]
+    ]], ["Construct", "Exit::Success", []]]]
+]]

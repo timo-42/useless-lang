@@ -20,7 +20,7 @@ This program passes validation. The corresponding
 [Core fixture](../../tests/backend/failure.core) has an
 [expected exit status](../../tests/backend/failure.json) of 1.
 
-## All five forms in the intended language
+## The five initial forms
 
 This example uses helpers, bindings and a user type. The helper extracts the stored result or supplies a
 default for a skipped check.

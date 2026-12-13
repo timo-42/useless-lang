@@ -1,0 +1,7 @@
+type Int {
+    Zero()
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}

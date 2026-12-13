@@ -2,8 +2,8 @@
 
 The [Go bootstrap compiler](../../adrs/0007-go-bootstrap.md) implements
 the [initial language](../../spec/initial.md), including functions, bindings,
-closed types, matches and explicit file imports. Formatting remains future
-work.
+closed types, matches and explicit file imports. It also supports the
+[draft integer operators](../../rfcs/0012-exact-integers.md).
 
 ## Build and run
 
@@ -51,6 +51,21 @@ node tools/run-wasm.mjs "$out/modules.wasm"
 See the [entry file](../../tests/frontend/examples/modules.case/main.ul) and its
 [dependency](../../tests/frontend/examples/modules.case/checks/result.ul). The example exits
 with status 0.
+
+## Work with exact integers
+
+The [counter example](../../tests/frontend/examples/integers.ul) uses
+`Int` for offsets and lengths. Arithmetic uses exact values during
+compilation. Comparisons produce the standard Boolean type.
+
+```sh
+"$out/ul" format tests/frontend/examples/integers.ul
+"$out/ul" expand tests/frontend/examples/integers.ul
+```
+
+`ul format INPUT` parses one file and writes formatted source to standard
+output. It preserves grouping, comments and literal digits. `ul expand`
+displays canonical literals and primitive operations after lowering.
 
 ## Use Booleans
 

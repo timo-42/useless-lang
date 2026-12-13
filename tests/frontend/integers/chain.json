@@ -1,0 +1,9 @@
+{
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "chained_comparison",
+      "at": "<"
+    }
+  ]
+}

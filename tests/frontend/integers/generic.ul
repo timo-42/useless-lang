@@ -1,0 +1,7 @@
+function inc[T](operand: T) -> Int {
+    return operand + 1
+}
+
+function main() -> Exit {
+    return Exit::Success()
+}
