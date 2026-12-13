@@ -1,0 +1,10 @@
+function main() -> Exit {
+    let a = 18446744073709551616
+    let square = a * a
+    let n = 010 - 2 * 3 - 1
+    return if square == 340282366920938463463374607431768211456 and a + n == 18446744073709551619 and -(-n) != -0 {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

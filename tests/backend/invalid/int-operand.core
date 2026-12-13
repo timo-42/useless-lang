@@ -1,0 +1,9 @@
+["Program", "main",
+  [],
+  [
+    ["Function", "main",
+      [],
+      "Exit",
+      ["Let", "x",
+        ["Prim", "int.mul", [["Int", "1"], ["Construct", "Exit::Success", []]]],
+        ["Construct", "Exit::Success", []]]]]]

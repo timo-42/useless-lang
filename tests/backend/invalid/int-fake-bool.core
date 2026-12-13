@@ -1,0 +1,7 @@
+["Program", "main",
+  [["Type", "std::bool::Bool", [["Constructor", "std::bool::Bool::True", []]]]],
+  [
+    ["Function", "main",
+      [],
+      "Exit",
+      ["Let", "x", ["Prim", "int.eq", [["Int", "0"], ["Int", "0"]]], ["Construct", "Exit::Success", []]]]]]

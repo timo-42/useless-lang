@@ -1,0 +1,9 @@
+{
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "type_argument_count",
+      "at": "Int"
+    }
+  ]
+}

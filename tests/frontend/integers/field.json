@@ -1,0 +1,4 @@
+{
+  "compile": true,
+  "core": "../../backend/integers/field.core"
+}

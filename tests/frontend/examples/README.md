@@ -16,6 +16,7 @@ All examples currently exit with status 0 and produce no output.
 | [First program](first.ul)                        | Return a successful process status.                                    |
 | [Modules](modules.case/main.ul)                  | Import a function from a [helper file](modules.case/checks/result.ul). |
 | [Booleans](bool.ul)                              | Construct a Boolean and call standard library functions.               |
+| [Integers](integers.ul)                          | Check an index and increment an immutable counter.                     |
 | [Variables](variables.ul)                        | Bind intermediate results with `let`.                                  |
 | [Conditionals](conditional.ul)                   | Select one branch with `if` and `else`.                                |
 | [Option](option.ul)                              | Read an optional Boolean setting.                                      |

@@ -12,20 +12,20 @@ import (
 	"github.com/timo-42/useless-lang/src/bootstrap/internal/frontend"
 )
 
-const usage = "usage: ul compiler --target wasm|linux-amd64 [--diagnostics text|jsonl] INPUT -o OUTPUT\n       ul expand INPUT"
+const usage = "usage: ul compiler --target wasm|linux-amd64 [--diagnostics text|jsonl] INPUT -o OUTPUT\n       ul expand INPUT\n       ul format INPUT"
 
 func main() { os.Exit(run(os.Args[1:], os.Stderr)) }
 
 type options struct {
 	input, output, target, diagnostics string
-	expand                             bool
+	expand, format                     bool
 }
 
 // Accept flags on either side of the source file.
 func parseArgs(args []string) (options, bool) {
 	var o options
-	if len(args) == 2 && args[0] == "expand" && args[1] != "" && !strings.HasPrefix(args[1], "-") {
-		return options{input: args[1], expand: true}, true
+	if len(args) == 2 && (args[0] == "expand" || args[0] == "format") && args[1] != "" && !strings.HasPrefix(args[1], "-") {
+		return options{input: args[1], expand: args[0] == "expand", format: args[0] == "format"}, true
 	}
 	if len(args) == 0 || args[0] != "compiler" {
 		return o, false
@@ -77,18 +77,20 @@ func run(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
+	if o.format {
+		text, d := frontend.Format(filepath.Base(o.input), string(source))
+		if d != nil {
+			return report(o, stderr, d)
+		}
+		if _, err := io.WriteString(os.Stdout, text); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 2
+		}
+		return 0
+	}
 	program, d := frontend.LowerModules(filepath.Base(o.input), string(source), os.DirFS(filepath.Dir(o.input)))
 	if d != nil {
-		if o.diagnostics == "jsonl" {
-			json.NewEncoder(stderr).Encode(d)
-		} else {
-			location := d.Path
-			if d.Span != nil {
-				location += fmt.Sprintf(":%d:%d", d.Span.Start, d.Span.End)
-			}
-			fmt.Fprintf(stderr, "%s: %s [%s]: %s\n", location, d.Severity, d.Code, d.Message)
-		}
-		return 1
+		return report(o, stderr, d)
 	}
 	if o.expand {
 		if err := printExpansion(os.Stdout, program); err != nil {
@@ -138,4 +140,17 @@ func writeOutput(o options, data []byte) error {
 		return closeErr
 	}
 	return os.Rename(f.Name(), o.output)
+}
+
+func report(o options, stderr io.Writer, d *frontend.Diagnostic) int {
+	if o.diagnostics == "jsonl" {
+		json.NewEncoder(stderr).Encode(d)
+	} else {
+		location := d.Path
+		if d.Span != nil {
+			location += fmt.Sprintf(":%d:%d", d.Span.Start, d.Span.End)
+		}
+		fmt.Fprintf(stderr, "%s: %s [%s]: %s\n", location, d.Severity, d.Code, d.Message)
+	}
+	return 1
 }

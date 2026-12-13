@@ -31,6 +31,8 @@ func (t token) problem(phase, code, message string) *Diagnostic {
 	return &Diagnostic{Code: code, Phase: phase, Severity: "error", Message: message, Span: &t.span, Details: map[string]string{"found": t.text}}
 }
 
+func digit(b byte) bool { return b >= '0' && b <= '9' }
+
 func letter(b byte) bool {
 	return 'a' <= b && b <= 'z' || 'A' <= b && b <= 'Z'
 }
@@ -64,12 +66,17 @@ func lex(src string) ([]token, *Diagnostic) {
 			continue
 		case letter(src[i]):
 			i++
-			for i < len(src) && (letter(src[i]) || src[i] == '_' || '0' <= src[i] && src[i] <= '9') {
+			for i < len(src) && (letter(src[i]) || src[i] == '_' || digit(src[i])) {
 				i++
 			}
-		case strings.HasPrefix(src[i:], "::"), strings.HasPrefix(src[i:], "->"):
+		case digit(src[i]):
+			for i < len(src) && digit(src[i]) {
+				i++
+			}
+		case strings.HasPrefix(src[i:], "::"), strings.HasPrefix(src[i:], "->"),
+			i+1 < len(src) && src[i+1] == '=' && strings.ContainsRune("=!<>", r):
 			i += 2
-		case strings.ContainsRune("(){}[]:,=", r):
+		case strings.ContainsRune("(){}[]:,=+-*<>", r):
 			i++
 		default:
 			return bad(fmt.Sprintf("unexpected character %q", r))

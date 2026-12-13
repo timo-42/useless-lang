@@ -1,0 +1,9 @@
+{
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "duplicate_name",
+      "at": "Int"
+    }
+  ]
+}

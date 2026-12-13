@@ -2,6 +2,15 @@
 package core
 
 const (
+	IntType = "Int"
+	Bool    = "std::bool::Bool"
+	True    = Bool + "::True"
+	False   = Bool + "::False"
+	IntAdd  = "int.add"
+	IntSub  = "int.sub"
+	IntMul  = "int.mul"
+	IntEq   = "int.eq"
+	IntLt   = "int.lt"
 	Exit    = "Exit"
 	Success = "Exit::Success"
 	Failure = "Exit::Failure"
@@ -35,6 +44,11 @@ type Function struct {
 
 type Expr interface{ expression() }
 
+type Int struct{ Decimal string }
+type Prim struct {
+	Operation string
+	Arguments []Expr
+}
 type Variable struct{ Name string }
 type Call struct {
 	Function  string
@@ -58,6 +72,8 @@ type Branch struct {
 	Body        Expr
 }
 
+func (Int) expression()       {}
+func (Prim) expression()      {}
 func (Variable) expression()  {}
 func (Call) expression()      {}
 func (Let) expression()       {}

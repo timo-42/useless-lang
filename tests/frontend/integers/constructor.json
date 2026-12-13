@@ -1,0 +1,9 @@
+{
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "unknown_constructor",
+      "at": "Zero"
+    }
+  ]
+}

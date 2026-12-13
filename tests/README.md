@@ -127,3 +127,10 @@ Run the full suite from the repository root with Go and Node installed.
 ```sh
 (cd src/bootstrap && CGO_ENABLED=0 go test -count=1 -v ./integration)
 ```
+
+## Formatter fixtures
+
+Pair each [formatter input](format/integers.ul) with its
+[expected text](format/integers.expected) in `tests/format/`.
+The integration adapter checks that formatting either file yields the
+expected bytes, including the final newline.

@@ -86,7 +86,7 @@ func (s *symbol) resolveType(ref typeRef, signature bool) (*symbol, *Diagnostic)
 	if signature && s.public && !kind.public {
 		return nil, s.module.problem(ref.token, "private_type", "public declaration refers to private type "+ref.text)
 	}
-	if s.function == nil && kind != exit {
+	if s.function == nil && kind.module != nil {
 		s.dependencies = append(s.dependencies, reference{ref.token, kind})
 	}
 	return s.instantiate(kind, ref.token, ref.args, signature)

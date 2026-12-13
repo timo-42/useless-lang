@@ -1,0 +1,9 @@
+{
+  "compile": false,
+  "diagnostics": [
+    {
+      "code": "type_mismatch",
+      "at": "1"
+    }
+  ]
+}

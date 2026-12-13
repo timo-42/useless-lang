@@ -3,6 +3,7 @@ package frontend
 import "strings"
 
 type checker struct {
+	boolean  *symbol
 	concrete concreteInstances
 	infix    map[string]*symbol
 	entry    *symbol
@@ -12,6 +13,9 @@ type checker struct {
 func (c *checker) check(modules []*module) *Diagnostic {
 	c.infix = make(map[string]*symbol)
 	for _, m := range modules {
+		if m.name == "std::bool" {
+			c.boolean = m.exports["Bool"]
+		}
 		for _, s := range m.locals {
 			if d := s.checkSignature(); d != nil {
 				return d
@@ -116,6 +120,22 @@ func (c *checker) checkBlock(s *symbol, b block, locals map[string]*symbol) (*sy
 func (c *checker) checkExpression(s *symbol, e *expression, locals map[string]*symbol) (*symbol, *Diagnostic) {
 	m := s.module
 	switch {
+	case e.integer:
+		for _, arg := range e.args {
+			kind, d := c.checkExpression(s, arg, locals)
+			if d != nil {
+				return nil, d
+			}
+			if kind != integer {
+				d := m.problem(arg.name, "type_mismatch", "integer operand must have type Int, got "+kind.typeName())
+				d.Details["expected"], d.Details["actual"] = "Int", kind.typeName()
+				return nil, d
+			}
+		}
+		if relation(e.name.text) {
+			return c.boolean, nil
+		}
+		return integer, nil
 	case e.subject != nil:
 		return c.checkMatch(s, e, locals)
 	case !e.call:
@@ -190,8 +210,10 @@ func (c *checker) checkMatch(s *symbol, e *expression, locals map[string]*symbol
 	}
 	m := s.module
 	conditional := e.name.text == "if"
-	if conditional && (kind.origin != nil || c.id(kind) != "std::bool::Bool") {
-		return nil, m.problem(e.subject.name, "type_mismatch", "if condition must have type std::bool::Bool")
+	if conditional && kind != c.boolean {
+		d := m.problem(e.subject.name, "type_mismatch", "if condition must have type std::bool::Bool, got "+kind.typeName())
+		d.Details["expected"], d.Details["actual"] = "std::bool::Bool", kind.typeName()
+		return nil, d
 	}
 	c.resolved[e] = kind
 	seen := make(map[string]bool)

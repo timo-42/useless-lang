@@ -1,0 +1,14 @@
+import std::bool::{Bool}
+
+function check(x: Int) -> Bool {
+    let y = -(002 + x) * -3 // keep the digits
+    return x >= -1 and y != 0 or y <= (x - -2)
+}
+
+function main() -> Exit {
+    return if check(1) {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

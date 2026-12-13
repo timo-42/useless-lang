@@ -1,0 +1,15 @@
+import std::bool::{Bool}
+
+function valid_index(index: Int, length: Int) -> Bool {
+    return index >= 0 and index < length
+}
+
+function main() -> Exit {
+    let offset = 41
+    let next = offset + 1
+    return if valid_index(offset, 42) and next == 42 {
+        Exit::Success()
+    } else {
+        Exit::Failure()
+    }
+}

@@ -8,6 +8,8 @@ The body's value is the function result.
 
 | Form        | Evaluation                                                                                                                                  |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Int`       | Read the exact mathematical integer.                                                                                                        |
+| `Prim`      | Evaluate both operands once from left to right. Compute an exact sum, difference, product, equality or less-than result.                    |
 | `Variable`  | Read the value already bound to this local identity.                                                                                        |
 | `Call`      | Evaluate every argument once from left to right in the caller. Bind the values to the callee's parameters in order, then evaluate its body. |
 | `Let`       | Evaluate the initializer once in the current environment. Extend that environment with the immutable binding and evaluate the body.         |

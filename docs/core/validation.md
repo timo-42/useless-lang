@@ -27,11 +27,18 @@ to equal the declared result type.
 
 | Form        | Checks                                                                                                                          | Computed type             |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `Int`       | Require a canonical signed decimal string.                                                                                      | Built-in `Int`            |
+| `Prim`      | Require two `Int` operands and a listed operation.                                                                              | See below                 |
 | `Variable`  | The binder is in scope.                                                                                                         | Binder's type             |
 | `Call`      | The function exists. Argument count and types agree with the signature in order.                                                | Declared result           |
 | `Let`       | Check the initializer before introducing the binder. Check the body in the extended scope.                                      | Body type                 |
 | `Construct` | The constructor exists. Field count and types agree with the declaration in order.                                              | Owning type               |
 | `Match`     | Cover each constructor of the input type exactly once. Bind one local per field in order inside its branch. Check every branch. | Common branch result type |
+
+`int.add`, `int.sub` and `int.mul` return `Int`. The comparisons `int.eq`
+and `int.lt` require and return `std::bool::Bool` with exactly its two
+nullary constructors. Reject attempts to redeclare, construct or match
+the built-in `Int`.
 
 Reject repeated parameters and local bindings that hide a visible local.
 For the initial subset, reject cycles in the graph from each type to its

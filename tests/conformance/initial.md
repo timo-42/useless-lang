@@ -258,3 +258,23 @@ declarations, including those under a project directory named `std`.
 | Invalid unused [function](../frontend/generics/unused_function_body.ul) and [transform](../frontend/generics/unused_transform_body.ul) | Reject a body that assumes a specific type or treats distinct parameters as interchangeable.                                                               |
 | [Missing arguments](../frontend/generics/missing_function_args.ul) and [wrong fallback](../frontend/generics/wrong_fallback.ul)        | Check type arity at the name and value type at the argument, even in a skipped branch.                                                                     |
 | [Changing type arguments](../frontend/generics/generic_cycle.ul)                                                                       | Reject recursion before trying to generate concrete functions.                                                                                             |
+
+## Exact integers and comparisons
+
+[Draft rules](../../rfcs/0012-exact-integers.md#language-rules) · [Frontend](../frontend/integers/) · [Core](../backend/integers/)
+
+- The [counter](../frontend/examples/integers.ul) checks an offset and
+  advances to the input length. Expect status 0.
+- [Exact arithmetic](../frontend/integers/exact.ul) squares 2 to the
+  power of 64, reuses the original value and checks signs and precedence.
+  [Ordering](../frontend/integers/order.ul) checks a strict comparison
+  and an inclusive boundary. Both exit with 0.
+- [Bounds](../frontend/integers/bounds.ul) rejects an index equal to the
+  length and exits with 1. Its [Core tree](../backend/integers/bounds.core)
+  binds both calls in source order before reversing the comparison.
+- [Boxed integers](../frontend/integers/field.ul) need no Boolean module.
+  Check the [concrete field type](../backend/integers/field.core).
+- Reject [chained comparisons](../frontend/integers/chain.ul) at the
+  second operator and [invalid operands](../frontend/integers/skipped.ul)
+  even in skipped branches. Reject [noncanonical literals](../backend/invalid/int-leading-zero.core)
+  and [unknown primitives](../backend/invalid/int-unknown.core) before emission.
