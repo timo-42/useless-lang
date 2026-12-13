@@ -15,7 +15,7 @@ type Check {
 }
 
 function status(check: Check) -> Exit {
-    match check {
+    return match check {
         case Check::Completed(result) {
             result
         }
@@ -26,12 +26,12 @@ function status(check: Check) -> Exit {
 }
 
 function main() -> Exit {
-    status(Check::Completed(Exit::Success()))
+    return status(Check::Completed(Exit::Success()))
 }
 ```
 
 Adding `Cancelled()` to `Check` makes this program invalid. Report the missing
-`Check::Cancelled` at the match in `status`. Adding a branch that returns
+`Check::Cancelled` at the match in `status`. Adding a branch that produces
 `Exit::Failure()` restores coverage.
 
 ## Language rules
@@ -50,7 +50,8 @@ Adding `Cancelled()` to `Check` makes this program invalid. Report the missing
   the branch and list missing ones at the match.
 - Bind every field in order within its branch using the
   [local binding rules](0004-functions.md). Check every branch against the
-  same result type. Evaluate only the selected branch.
+  same result type. Evaluate only the selected branch. Its final expression
+  supplies the match value. Reject `return` inside a branch.
 
 ## Bootstrap impact
 

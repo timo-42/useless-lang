@@ -13,7 +13,7 @@ The module at `checks/result` exports one function.
 
 ```text
 public function passed() -> Exit {
-    Exit::Success()
+    return Exit::Success()
 }
 ```
 
@@ -23,7 +23,7 @@ The entry file at `main` selects that function by name.
 import checks::result::{passed}
 
 function main() -> Exit {
-    passed()
+    return passed()
 }
 ```
 
@@ -50,7 +50,7 @@ With the same helper file, this entry file is invalid.
 import checks::result::{failed}
 
 function main() -> Exit {
-    Exit::Success()
+    return Exit::Success()
 }
 ```
 

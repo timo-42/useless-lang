@@ -11,7 +11,7 @@ returns status 0 without output.
 ```text
 // The command completed.
 function main() -> Exit {
-    Exit::Success()
+    return Exit::Success()
 }
 ```
 
@@ -22,18 +22,18 @@ Read UTF-8 source. Accept spaces, tabs, LF and CRLF between tokens. A
 NUL and a bare carriage return at their first offending byte.
 
 Identifiers start with an ASCII letter and continue with ASCII letters,
-digits or underscores. Names are case sensitive. Reserve `function`, `let`,
+digits or underscores. Names are case sensitive. Reserve `function`, `let`, `return`,
 `type`, `match`, `case`, `import` and `public`. Match whole words so that
 `match_result` remains an identifier.
 
 ```text
 function main() -> Exit {
     let case = Exit::Success()
-    case
+    return Exit::Success()
 }
 ```
 
-Reject the binding at the first `case` because a keyword cannot name a value.
+Reject the binding at `case` because a keyword cannot name a value.
 
 Use a fixed grammar. A parser can recognize a file without reading imports.
 The following grammar collects the proposed forms from
@@ -44,12 +44,14 @@ The following grammar collects the proposed forms from
 file        = { import } { [ "public" ] ( function | type ) }
 import      = "import" name { "::" name } "::" "{" names "}"
 names       = name { "," name }
-function    = "function" name "(" [ parameters ] ")" "->" name block
+function    = "function" name "(" [ parameters ] ")" "->" name body
 parameters  = parameter { "," parameter }
 parameter   = name ":" name
 type        = "type" name "{" constructor { constructor } "}"
 constructor = name "(" [ parameters ] ")"
-block       = "{" { "let" name "=" expression } expression "}"
+body        = "{" { binding } "return" expression "}"
+binding     = "let" name "=" expression
+block       = "{" { binding } expression "}"
 expression  = name | name arguments | variant arguments | match
 arguments   = "(" [ expression { "," expression } ] ")"
 variant     = name "::" name
@@ -58,7 +60,8 @@ branch      = "case" variant "(" [ names ] ")" block
 ```
 
 Formatting uses four spaces per level, LF and one final newline. Put each
-declaration, binding, constructor declaration and branch on its own line.
+declaration, binding, constructor declaration, `return` and branch on its
+own line.
 Keep opening braces with their headers and indent block contents one level.
 Separate top-level declarations with one blank line. Preserve declaration,
 import and branch order. Keep comments with their tokens. Formatting twice

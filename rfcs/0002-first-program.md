@@ -10,7 +10,7 @@ observe without a printing library.
 
 ```text
 function main() -> Exit {
-    Exit::Success()
+    return Exit::Success()
 }
 ```
 
@@ -37,7 +37,7 @@ before the test runner checks the program's status.
 
 ```text
 function main() -> Exit {
-    Exit::Unknown()
+    return Exit::Unknown()
 }
 ```
 
